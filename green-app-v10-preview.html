@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Green App v10</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body style="margin:0;background:#000;">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useRef, useEffect, useCallback } = React;
+
+// ─── Theme ─────────────────────────────────────────────────────────────────────
+const T = {
+  bgPrimary:   "#0a0f0d",
+  bgSecondary: "#0f1714",
+  bgCard:      "rgba(16,26,22,0.85)",
+  bgElevated:  "rgba(22,38,30,0.90)",
+  bgInput:     "rgba(16,26,22,0.70)",
+  border:      "rgba(34,197,94,0.08)",
+  borderHover: "rgba(34,197,94,0.20)",
+  borderFocus: "rgba(34,197,94,0.45)",
+  green300:    "#86efac",
+  green400:    "#4ade80",
+  green500:    "#22c55e",
+  green600:    "#16a34a",
+  green700:    "#15803d",
+  emerald500:  "#10b981",
+  emerald600:  "#059669",
+  textPrimary: "#e8f5ec",
+  textSecond:  "#8ba899",
+  textMuted:   "#4a6b5a",
+  textBright:  "#ffffff",
+  amber400:    "#fbbf24",
+  red400:      "#f87171",
+  blue400:     "#60a5fa",
+  purple400:   "#a78bfa",
+  shadow:      "0 4px 12px rgba(0,0,0,0.35)",
+  glow:        "0 0 20px rgba(34,197,94,0.10)",
+};
+
+// ─── Translations ─────────────────────────────────────────────────────────────
+const L = {
+  en: {
+    days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    monthsShort:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    dayLabels:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+    morning:"Good morning", afternoon:"Good afternoon", evening:"Good evening",
+    stopsToday:(n)=>`${n} stops today`,
+    todaysRoute:"Today's Route", clients_badge:(n)=>`${n} clients`,
+    done:"Done", next:"Next", upcoming:"Upcoming", go:"Go",
+    newRequests:"New Requests", pending_badge:(n)=>`${n} pending`,
+    accept:"Accept", decline:"Decline", viewArea:"View Area",
+    addedAsClient:(name)=>`${name} added as a client! 🌿`,
+    // Messages
+    messages:"Messages", chatSubtitle:"Chat with your clients & team",
+    searchConvos:"Search conversations...", online:"● Online",
+    typeMessage:"Type a message...",
+    // Clients
+    clientsTitle:"Clients", clientsSubtitle:"Manage your client database",
+    searchClients:"Search clients...", add:"Add",
+    call:"Call", message:"Message", directions:"Directions", invoice:"Invoice",
+    noClientsFound:"No clients found.",
+    editClient:"Edit Client", newClient:"New Client",
+    fullName:"Full Name", phone:"Phone", homeAddress:"Home Address",
+    inAppMsg:"Clients communicate with you through in-app messaging",
+    serviceType:"Service Type", frequency:"Frequency",
+    saveChanges:"Save Changes", addClient:"Add Client",
+    deleteClient:"Delete Client",
+    clientUpdated:"Client updated", clientAdded:"Client added successfully", clientDeleted:"Client deleted",
+    invoiceTitle:"Invoice", date:"Date", billTo:"Bill To", items:"Items", total:"Total",
+    serviceDesc:"Service description",
+    addLineItem:"+ Add Line Item", sendInvoice:"Send Invoice",
+    addItemAmounts:"Please add item amounts", invoiceSent:"Invoice sent successfully",
+    calling:(p)=>`Calling ${p}`,
+    services:["Lawn Care","Landscaping","Tree Trimming","Garden Design","Maintenance"],
+    freqs:["Weekly","Bi-Weekly","Monthly","One-Time"],
+    // Payments
+    payments:"Payments", paymentsSubtitle:"Income tracking & invoice status",
+    thisMonth:"This Month", thisYear:"This Year",
+    monthChange:"↑ 8% vs last month", yearChange:"↑ 12% vs last year",
+    monthlyBreakdown:"Monthly Breakdown",
+    invoiceStatus:"Invoice Status", paidBadge:(a,b)=>`${a}/${b} paid`,
+    paid:"Paid", partial:"Partial", unpaid:"Unpaid",
+    // Settings
+    settings:"Settings", settingsSubtitle:"Manage your account and preferences",
+    edit:"Edit", save:"Save", profileSaved:"Profile saved ✓",
+    notifications:"Notifications",
+    pushNotifs:"Push Notifications", pushNotifsDesc:"Alerts for jobs, messages & payments",
+    newJobRequests:"New Job Requests", newJobRequestsDesc:"Alert when a homeowner requests you",
+    jobReminders:"Job Reminders", jobRemindersDesc:"15 min before each scheduled job",
+    smsAlerts:"SMS Alerts", smsAlertsDesc:"Text messages for urgent updates",
+    emailSummary:"Weekly Email Summary", emailSummaryDesc:"Income and job recap every Monday",
+    appPrefs:"App Preferences",
+    bilingualMsg:"Bilingual Messaging", bilingualMsgDesc:"Enable EN/ES toggle in conversations",
+    autoAcceptLabel:"Auto-Accept Return Clients", autoAcceptDesc:"Skip approval for previous clients",
+    language:"Language", serviceArea:"Service Area", workingHours:"Working Hours",
+    supportLegal:"Support & Legal", helpCenter:"Help Center", privacyPolicy:"Privacy Policy", termsOfService:"Terms of Service",
+    appVersion:"Green App · Version 3.1.0",
+    signOut:"Sign Out", signedOut:"Signed out",
+    langTitle:"Language", langSubtitle:"Choose your preferred app language",
+    langOptions:["English","Español"],
+    areaTitle:"Service Area", areaSubtitle:"Set how far you're willing to travel for jobs",
+    radiusMiles:"Radius (miles)", customRadius:"Custom radius",
+    hoursTitle:"Working Hours", hoursSubtitle:"Set your available hours for scheduling",
+    startTime:"Start time", endTime:"End time", preview:"Preview",
+    cancel:"Cancel",
+    langSaved:(l)=>`Language set to ${l} ✓`, areaSaved:(r)=>`Service area set to ${r} mi ✓`, hoursSaved:"Working hours saved ✓",
+    openingHelp:"Opening Help Center...", openingPrivacy:"Opening Privacy Policy...", openingTerms:"Opening Terms of Service...",
+    miRadius:(r)=>`${r} mi radius`,
+    notifsTitle:"Notifications", unread_badge:(n)=>`${n} unread`, allCaughtUp:"All caught up",
+    markAllRead:"Mark all read", allCaughtUpEmoji:"You're all caught up 🌿",
+    navHome:"Home", navMessages:"Messages", navClients:"Clients", navPayments:"Payments",
+    viewOnMap:"View on Map", getDirections:"Get Directions", openInMaps:"Open in Google Maps ↗",
+    // ── NEW v8: Job Photos ──
+    photos:"Photos", jobPhotos:"Job Photos", addPhoto:"Add Photo",
+    before:"Before", after:"After", photosFor:"Photos for",
+    photoAdded:"Photo added ✓", noPhotos:"No photos yet",
+    takePhoto:"Take Photo", chooseFromLib:"Choose from Library",
+    photoDate:"Photo Date", photoNote:"Add a note...",
+    beforeAfter:"Before & After",
+    // ── NEW v8: Weekly Calendar ──
+    weeklySchedule:"Weekly Schedule", weekView:"Week", dayView:"Day",
+    noJobsDay:"No jobs scheduled", schedBadge:(n)=>`${n} jobs`,
+    recurringLabel:"Recurring", calendarTitle:"Schedule",
+    calendarSubtitle:"Your weekly job calendar",
+    // ── NEW v8: Pay Now ──
+    payNow:"Pay Now", paymentLink:"Payment Link",
+    linkCopied:"Payment link copied ✓",
+    amountDue:"Amount Due", payVia:"Pay via",
+    processing:"Processing payment...", paymentReceived:"Payment received ✓",
+    shareLink:"Share Link", copyLink:"Copy Link",
+    // ── Directions Sheet ──
+    directionsTo:(a)=>`To: ${a}`,
+    useMyLocation:"Use My Current Location",
+    gettingLocation:"Getting location…",
+    locationFailed:"Couldn't get location — type your address below.",
+    startingAddress:"Starting Address",
+    addressPlaceholder:"e.g. 123 Main St, Austin TX",
+    getDirectionsBtn:"Get Directions",
+    // ── NEW v8: Estimates ──
+    sendEstimate:"Send Estimate", estimateTitle:"Estimate",
+    estimateFor:"Estimate for", estimateDesc:"Job description",
+    estimateSent:"Estimate sent ✓", estimateNote:"Note to client",
+    estimateItems:"Estimate Items", subtotal:"Subtotal",
+    estimateStatus:"Estimate Status",
+    accepted:"Accepted", pending:"Pending", declined:"Declined",
+    createEstimate:"Create Estimate",
+  },
+  es: {
+    days:["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],
+    months:["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],
+    monthsShort:["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],
+    dayLabels:["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],
+    morning:"Buenos días", afternoon:"Buenas tardes", evening:"Buenas noches",
+    stopsToday:(n)=>`${n} paradas hoy`,
+    todaysRoute:"Ruta de Hoy", clients_badge:(n)=>`${n} clientes`,
+    done:"Hecho", next:"Siguiente", upcoming:"Pendiente", go:"Ir",
+    newRequests:"Nuevas Solicitudes", pending_badge:(n)=>`${n} pendientes`,
+    accept:"Aceptar", decline:"Rechazar", viewArea:"Ver Zona",
+    addedAsClient:(name)=>`${name} añadido como cliente! 🌿`,
+    messages:"Mensajes", chatSubtitle:"Chatea con tus clientes y equipo",
+    searchConvos:"Buscar conversaciones...", online:"● En línea",
+    typeMessage:"Escribe un mensaje...",
+    clientsTitle:"Clientes", clientsSubtitle:"Gestiona tu base de clientes",
+    searchClients:"Buscar clientes...", add:"Añadir",
+    call:"Llamar", message:"Mensaje", directions:"Dirección", invoice:"Factura",
+    noClientsFound:"No se encontraron clientes.",
+    editClient:"Editar Cliente", newClient:"Nuevo Cliente",
+    fullName:"Nombre Completo", phone:"Teléfono", homeAddress:"Dirección",
+    inAppMsg:"Los clientes se comunican contigo a través de mensajes en la app",
+    serviceType:"Tipo de Servicio", frequency:"Frecuencia",
+    saveChanges:"Guardar Cambios", addClient:"Añadir Cliente",
+    deleteClient:"Eliminar Cliente",
+    clientUpdated:"Cliente actualizado", clientAdded:"Cliente añadido exitosamente", clientDeleted:"Cliente eliminado",
+    invoiceTitle:"Factura", date:"Fecha", billTo:"Cobrar a", items:"Artículos", total:"Total",
+    serviceDesc:"Descripción del servicio",
+    addLineItem:"+ Añadir Artículo", sendInvoice:"Enviar Factura",
+    addItemAmounts:"Por favor agrega montos", invoiceSent:"Factura enviada exitosamente",
+    calling:(p)=>`Llamando ${p}`,
+    services:["Cuidado de Césped","Jardinería","Poda de Árboles","Diseño de Jardín","Mantenimiento"],
+    freqs:["Semanal","Quincenal","Mensual","Una Vez"],
+    payments:"Pagos", paymentsSubtitle:"Seguimiento de ingresos y facturas",
+    thisMonth:"Este Mes", thisYear:"Este Año",
+    monthChange:"↑ 8% vs mes anterior", yearChange:"↑ 12% vs año anterior",
+    monthlyBreakdown:"Desglose Mensual",
+    invoiceStatus:"Estado de Facturas", paidBadge:(a,b)=>`${a}/${b} pagadas`,
+    paid:"Pagada", partial:"Parcial", unpaid:"Impaga",
+    settings:"Configuración", settingsSubtitle:"Administra tu cuenta y preferencias",
+    edit:"Editar", save:"Guardar", profileSaved:"Perfil guardado ✓",
+    notifications:"Notificaciones",
+    pushNotifs:"Notificaciones Push", pushNotifsDesc:"Alertas de trabajos, mensajes y pagos",
+    newJobRequests:"Nuevas Solicitudes", newJobRequestsDesc:"Alerta cuando un propietario te solicita",
+    jobReminders:"Recordatorios de Trabajo", jobRemindersDesc:"15 min antes de cada trabajo",
+    smsAlerts:"Alertas SMS", smsAlertsDesc:"Mensajes de texto para actualizaciones urgentes",
+    emailSummary:"Resumen Semanal por Email", emailSummaryDesc:"Resumen de ingresos y trabajos cada lunes",
+    appPrefs:"Preferencias de App",
+    bilingualMsg:"Mensajes Bilingües", bilingualMsgDesc:"Activar alternancia EN/ES en conversaciones",
+    autoAcceptLabel:"Auto-Aceptar Clientes Recurrentes", autoAcceptDesc:"Omitir aprobación para clientes anteriores",
+    language:"Idioma", serviceArea:"Área de Servicio", workingHours:"Horario de Trabajo",
+    supportLegal:"Soporte y Legal", helpCenter:"Centro de Ayuda", privacyPolicy:"Política de Privacidad", termsOfService:"Términos de Servicio",
+    appVersion:"Green App · Versión 3.1.0",
+    signOut:"Cerrar Sesión", signedOut:"Sesión cerrada",
+    langTitle:"Idioma", langSubtitle:"Elige tu idioma preferido",
+    langOptions:["English","Español"],
+    areaTitle:"Área de Servicio", areaSubtitle:"Define tu radio de desplazamiento",
+    radiusMiles:"Radio (millas)", customRadius:"Radio personalizado",
+    hoursTitle:"Horario de Trabajo", hoursSubtitle:"Configura tu horario disponible",
+    startTime:"Hora de inicio", endTime:"Hora de fin", preview:"Vista previa",
+    cancel:"Cancelar",
+    langSaved:(l)=>`Idioma configurado: ${l} ✓`, areaSaved:(r)=>`Área de servicio: ${r} mi ✓`, hoursSaved:"Horario guardado ✓",
+    openingHelp:"Abriendo Centro de Ayuda...", openingPrivacy:"Abriendo Política de Privacidad...", openingTerms:"Abriendo Términos de Servicio...",
+    miRadius:(r)=>`${r} mi radio`,
+    notifsTitle:"Notificaciones", unread_badge:(n)=>`${n} sin leer`, allCaughtUp:"Al día",
+    markAllRead:"Marcar todo leído", allCaughtUpEmoji:"Estás al día 🌿",
+    navHome:"Inicio", navMessages:"Mensajes", navClients:"Clientes", navPayments:"Pagos",
+    viewOnMap:"Ver en Mapa", getDirections:"Obtener Ruta", openInMaps:"Abrir en Google Maps ↗",
+    // ── NEW v8: Job Photos ──
+    photos:"Fotos", jobPhotos:"Fotos del Trabajo", addPhoto:"Añadir Foto",
+    before:"Antes", after:"Después", photosFor:"Fotos de",
+    photoAdded:"Foto añadida ✓", noPhotos:"Sin fotos aún",
+    takePhoto:"Tomar Foto", chooseFromLib:"Elegir de Galería",
+    photoDate:"Fecha de Foto", photoNote:"Agregar nota...",
+    beforeAfter:"Antes y Después",
+    // ── NEW v8: Weekly Calendar ──
+    weeklySchedule:"Horario Semanal", weekView:"Semana", dayView:"Día",
+    noJobsDay:"Sin trabajos programados", schedBadge:(n)=>`${n} trabajos`,
+    recurringLabel:"Recurrente", calendarTitle:"Calendario",
+    calendarSubtitle:"Tu calendario semanal de trabajos",
+    // ── Directions Sheet ──
+    directionsTo:(a)=>`Hacia: ${a}`,
+    useMyLocation:"Usar Mi Ubicación Actual",
+    gettingLocation:"Obteniendo ubicación…",
+    locationFailed:"No se obtuvo la ubicación — escribe tu dirección.",
+    startingAddress:"Dirección de Inicio",
+    addressPlaceholder:"ej. 123 Calle Principal, Ciudad",
+    getDirectionsBtn:"Obtener Ruta",
+    // ── NEW v8: Pay Now ──
+    payNow:"Pagar Ahora", paymentLink:"Enlace de Pago",
+    linkCopied:"Enlace de pago copiado ✓",
+    amountDue:"Monto a Pagar", payVia:"Pagar con",
+    processing:"Procesando pago...", paymentReceived:"Pago recibido ✓",
+    shareLink:"Compartir Enlace", copyLink:"Copiar Enlace",
+    // ── NEW v8: Estimates ──
+    sendEstimate:"Enviar Estimado", estimateTitle:"Estimado",
+    estimateFor:"Estimado para", estimateDesc:"Descripción del trabajo",
+    estimateSent:"Estimado enviado ✓", estimateNote:"Nota al cliente",
+    estimateItems:"Artículos del Estimado", subtotal:"Subtotal",
+    estimateStatus:"Estado del Estimado",
+    accepted:"Aceptado", pending:"Pendiente", declined:"Rechazado",
+    createEstimate:"Crear Estimado",
+  },
+};
+const LANG_CODE = { "English":"en", "Español":"es" };
+
+// ─── Seed Data ─────────────────────────────────────────────────────────────────
+const CLIENT_COLORS = ["#16a34a","#059669","#0d9488","#0891b2","#2563eb","#7c3aed","#c026d3","#e11d48","#ea580c","#d97706"];
+
+const INIT_CLIENTS = [
+  { id:1, name:"Maria Garcia",   phone:"(555) 234-5678", email:"maria@email.com",    address:"742 Evergreen Terrace, Springfield", service:"Lawn Care",    freq:"Weekly",    color:CLIENT_COLORS[0] },
+  { id:2, name:"James Wilson",   phone:"(555) 345-6789", email:"james.w@email.com",  address:"1024 Maple Drive, Oakville",         service:"Landscaping", freq:"Bi-Weekly", color:CLIENT_COLORS[1] },
+  { id:3, name:"Sarah Johnson",  phone:"(555) 456-7890", email:"sarah.j@email.com",  address:"88 Pine Street, Riverside",          service:"Garden Design",freq:"Monthly",   color:CLIENT_COLORS[2] },
+  { id:4, name:"Roberto Mendez", phone:"(555) 567-8901", email:"roberto.m@email.com",address:"2100 Cedar Blvd, Lakeview",          service:"Maintenance",  freq:"Weekly",    color:CLIENT_COLORS[3] },
+  { id:5, name:"Emily Chen",     phone:"(555) 678-9012", email:"emily.c@email.com",  address:"55 Birch Lane, Hillcrest",           service:"Tree Trimming",freq:"Monthly",   color:CLIENT_COLORS[4] },
+  { id:6, name:"Carlos Rivera",  phone:"(555) 789-0123", email:"carlos.r@email.com", address:"301 Willow Way, Sunnyvale",          service:"Lawn Care",    freq:"Weekly",    color:CLIENT_COLORS[5] },
+];
+
+const INIT_ROUTE = [
+  { clientId:1, time:"8:00 AM",  status:"done"    },
+  { clientId:4, time:"9:30 AM",  status:"done"    },
+  { clientId:6, time:"11:00 AM", status:"next"    },
+  { clientId:2, time:"1:00 PM",  status:"pending" },
+  { clientId:5, time:"3:00 PM",  status:"pending" },
+];
+
+// NEW v8: Weekly schedule data
+const INIT_SCHEDULE = {
+  1: [{ clientId:1, time:"8:00 AM" },{ clientId:4, time:"9:30 AM" },{ clientId:6, time:"11:00 AM" },{ clientId:2, time:"1:00 PM" },{ clientId:5, time:"3:00 PM" }], // Mon
+  2: [{ clientId:3, time:"9:00 AM" },{ clientId:1, time:"11:00 AM" },{ clientId:6, time:"2:00 PM" }], // Tue
+  3: [{ clientId:2, time:"8:30 AM" },{ clientId:4, time:"10:30 AM" },{ clientId:5, time:"1:00 PM" },{ clientId:3, time:"3:30 PM" }], // Wed
+  4: [{ clientId:1, time:"8:00 AM" },{ clientId:6, time:"10:00 AM" },{ clientId:4, time:"1:00 PM" }], // Thu
+  5: [{ clientId:2, time:"9:00 AM" },{ clientId:5, time:"11:30 AM" }], // Fri
+  6: [{ clientId:3, time:"9:00 AM" }], // Sat
+  0: [], // Sun off
+};
+
+// NEW v8: Job photos seed data
+const INIT_PHOTOS = [
+  { id:1, clientId:1, type:"before", date:"Mar 8, 2026", note:"Front lawn overgrown", color:"#2563eb" },
+  { id:2, clientId:1, type:"after",  date:"Mar 8, 2026", note:"Clean cut, edged nicely", color:"#16a34a" },
+  { id:3, clientId:4, type:"before", date:"Mar 5, 2026", note:"Backyard needs cleanup", color:"#2563eb" },
+  { id:4, clientId:4, type:"after",  date:"Mar 5, 2026", note:"All cleared and trimmed", color:"#16a34a" },
+  { id:5, clientId:2, type:"before", date:"Mar 3, 2026", note:"Landscaping area — before design", color:"#2563eb" },
+];
+
+// NEW v8: Estimates seed data
+const INIT_ESTIMATES = [
+  { id:1, clientId:0, name:"David Park",     service:"Lawn Care",    items:[{desc:"Weekly mowing & edging",amount:45},{desc:"Fertilizer treatment",amount:35}], status:"pending", date:"Mar 10, 2026" },
+  { id:2, clientId:0, name:"Lisa Hernandez", service:"Landscaping",  items:[{desc:"Front yard redesign",amount:1200},{desc:"Plant materials",amount:450},{desc:"Irrigation update",amount:300}], status:"pending", date:"Mar 10, 2026" },
+];
+
+const MONTHLY_DATA = [4200,3800,5100,4600,5400,4900,6200,5800,0,0,0,0];
+
+const INIT_CONVOS = [
+  { clientId:1, unread:2, messages:[
+    { from:"client", en:"Hi, I need you to come this week.", es:"Hola, necesito que vengan esta semana.", time:"10:32 AM" },
+    { from:"me", en:"Of course! I have you on the schedule for Tuesday.", es:"Por supuesto! Te tengo en el horario para el martes.", time:"10:35 AM" },
+    { from:"client", en:"Perfect, can you also trim the tree branches?", es:"Perfecto, tambien pueden cortar las ramas del arbol?", time:"10:38 AM" },
+    { from:"client", en:"Thanks for everything!", es:"Gracias por todo!", time:"10:40 AM" },
+  ]},
+  { clientId:4, unread:1, messages:[
+    { from:"me", en:"Hi Roberto, your lawn service is confirmed for Monday.", es:"Hola Roberto, tu servicio de jardin esta confirmado para el lunes.", time:"9:15 AM" },
+    { from:"client", en:"Can you arrive a bit later? At 10?", es:"Pueden llegar un poco mas tarde? A las 10?", time:"9:20 AM" },
+  ]},
+  { clientId:2, unread:0, messages:[
+    { from:"me", en:"James, I wanted to follow up on the landscaping design.", es:"James, queria dar seguimiento al diseno de jardineria.", time:"Yesterday" },
+    { from:"client", en:"Yes! I love the plan. When can we start?", es:"Si! Me encanta el plan. Cuando podemos empezar?", time:"Yesterday" },
+    { from:"me", en:"We can begin next week. I will send an invoice shortly.", es:"Podemos comenzar la proxima semana. Le envio la factura pronto.", time:"Yesterday" },
+  ]},
+  { clientId:3, unread:0, messages:[
+    { from:"client", en:"Hi! The garden looks amazing!", es:"Hola! El jardin se ve increible!", time:"Feb 20" },
+    { from:"me", en:"Thank you Sarah! Glad you love it.", es:"Gracias Sarah! Me alegra que te guste.", time:"Feb 20" },
+  ]},
+];
+
+const INIT_PAYMENTS = [
+  { id:1, clientId:1, amount:180,  date:"Feb 20, 2026", status:"paid",    invoice:"INV-001" },
+  { id:2, clientId:2, amount:2400, date:"Feb 18, 2026", status:"unpaid",  invoice:"INV-002" },
+  { id:3, clientId:3, amount:350,  date:"Feb 15, 2026", status:"paid",    invoice:"INV-003" },
+  { id:4, clientId:4, amount:150,  date:"Feb 12, 2026", status:"paid",    invoice:"INV-004" },
+  { id:5, clientId:5, amount:500,  date:"Feb 10, 2026", status:"partial", invoice:"INV-005" },
+  { id:6, clientId:6, amount:200,  date:"Feb 8, 2026",  status:"unpaid",  invoice:"INV-006" },
+];
+
+const PENDING_REQUESTS = [
+  { id:1, name:"David Park",     avatar:"DP", service:"Lawn Care",     time:"2h ago",    note:"Looking for weekly mowing and edging service." },
+  { id:2, name:"Lisa Hernandez", avatar:"LH", service:"Landscaping",   time:"5h ago",    note:"Want a full front yard redesign estimate." },
+  { id:3, name:"Tom Bradley",    avatar:"TB", service:"Tree Trimming",  time:"Yesterday", note:"Two large oaks that need trimming and cleanup." },
+];
+
+const INIT_NOTIFS = [
+  { id:1, type:"request", title:"New job request",   body:"David Park wants weekly lawn care service",         time:"2h ago",    read:false },
+  { id:2, type:"message", title:"New message",        body:"Maria Garcia: Thanks for everything!",              time:"3h ago",    read:false },
+  { id:3, type:"message", title:"New message",        body:"Roberto Mendez: Can you arrive at 10?",             time:"9:20 AM",   read:false },
+  { id:4, type:"payment", title:"Payment received",   body:"James Wilson paid INV-002 · $2,400",                time:"Yesterday", read:true  },
+  { id:5, type:"reminder",title:"Job reminder",       body:"Emily Chen · Tree Trimming today at 3:00 PM",       time:"Today",     read:true  },
+  { id:6, type:"request", title:"New job request",    body:"Lisa Hernandez wants a front yard redesign",        time:"5h ago",    read:false },
+];
+
+// ─── Icons ─────────────────────────────────────────────────────────────────────
+const Ico = ({ d, d2, size=20, style={} }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <path d={d}/>{d2 && <path d={d2}/>}
+  </svg>
+);
+const HomeIco    = () => <Ico d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" d2="M9 22V12h6v10"/>;
+const MsgIco     = () => <Ico d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>;
+const ClientIco  = () => (<svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>);
+const PayIco     = () => (<svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>);
+const SendIco    = () => <Ico d="M22 2L11 13" d2="M22 2l-7 20-4-9-9-4 20-7z"/>;
+const PlusIco    = () => <Ico d="M12 5v14M5 12h14"/>;
+const BackIco    = () => <Ico d="M19 12H5" d2="M12 19l-7-7 7-7"/>;
+const SearchIco  = () => (<svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>);
+const PhoneIco   = () => <Ico size={14} d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>;
+const InvoiceIco = () => (<svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>);
+const BellIco    = () => <Ico d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" d2="M13.73 21a2 2 0 01-3.46 0"/>;
+const GearIco    = () => (<svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>);
+const TrashIco   = () => <Ico d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>;
+const XIco       = () => <Ico d="M18 6L6 18M6 6l12 12"/>;
+const MapPinIco  = ({ size=14 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>);
+const NavIco     = ({ size=14 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>);
+// NEW v8 icons
+const CameraIco  = ({ size=16 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>);
+const CalendarIco= ({ size=16 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>);
+const DollarIco  = ({ size=16 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>);
+const ClipIco    = ({ size=14 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>);
+const CheckIco   = ({ size=14 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>);
+const CopyIco    = ({ size=14 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>);
+
+const LeafLogo = () => (
+  <svg height={32} viewBox="0 0 50 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M25 2C25 2 8 14 8 32C8 44 16 54 25 54" fill="#166534"/>
+    <path d="M25 2C25 2 8 14 8 32C8 44 16 54 25 54" stroke="#15803d" strokeWidth="0.5"/>
+    <path d="M25 6C25 6 35 18 28 38C24 48 18 52 18 52" fill="#22c55e" opacity="0.35"/>
+    <path d="M25 2C25 2 42 14 42 32C42 44 34 54 25 54" fill="#15803d"/>
+    <path d="M25 54V2" stroke="#0a0f0d" strokeWidth="1.2" opacity="0.3"/>
+    <path d="M25 20C25 20 17 28 17 38C17 44 21 49 25 49" fill="#4ade80" opacity="0.25"/>
+    <path d="M25 20C25 20 33 28 33 38C33 44 29 49 25 49" fill="#22c55e" opacity="0.3"/>
+  </svg>
+);
+
+// ─── Google Maps helpers ───────────────────────────────────────────────────────
+const embedMapUrl = (address) => `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed&hl=en`;
+const embedDirUrl = (address, from="") => from
+  ? `https://maps.google.com/maps?saddr=${encodeURIComponent(from)}&daddr=${encodeURIComponent(address)}&output=embed&hl=en`
+  : `https://maps.google.com/maps?daddr=${encodeURIComponent(address)}&output=embed&hl=en`;
+const fullMapsUrl = (address) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+const fullDirUrl  = (address, from="") => from
+  ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(from)}&destination=${encodeURIComponent(address)}`
+  : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+
+// ─── Directions Sheet ──────────────────────────────────────────────────────────
+function DirectionsSheet({ open, destination, onClose, onConfirm, t }) {
+  const [fromInput, setFromInput] = useState("");
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState("");
+
+  useEffect(() => {
+    if (open) { setFromInput(""); setLocError(""); setLocating(false); }
+  }, [open]);
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) { setLocError(t.locationFailed); return; }
+    setLocating(true);
+    setLocError("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        onConfirm(`${pos.coords.latitude},${pos.coords.longitude}`);
+      },
+      () => { setLocating(false); setLocError(t.locationFailed); },
+      { timeout: 10000 }
+    );
+  };
+
+  const confirm = () => { if (fromInput.trim()) onConfirm(fromInput.trim()); };
+
+  if (!open) return null;
+  return (
+    <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.72)", backdropFilter:"blur(8px)", zIndex:250, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div style={{ background:T.bgSecondary, border:`1px solid ${T.border}`, borderRadius:"24px 24px 0 0", width:"100%", maxWidth:430, padding:"20px 24px 40px", animation:"slideUp .3s ease" }}>
+        <div style={{ width:40, height:4, background:T.textMuted, borderRadius:2, margin:"0 auto 20px", opacity:.5 }}/>
+
+        {/* Header */}
+        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:4 }}>
+          <NavIco size={16}/>
+          <span style={{ fontSize:17, fontWeight:700, color:T.textBright }}>Directions</span>
+        </div>
+        <div style={{ fontSize:12, color:T.textMuted, marginBottom:20 }}>{t.directionsTo(destination)}</div>
+
+        {/* GPS button */}
+        <button onClick={useMyLocation} disabled={locating} style={{ width:"100%", padding:"14px", borderRadius:12, background: locating ? "rgba(34,197,94,0.05)" : "rgba(34,197,94,0.12)", border:`1px solid ${locating ? T.border : "rgba(34,197,94,0.3)"}`, color: locating ? T.textMuted : T.green400, fontSize:14, fontWeight:600, marginBottom:12, display:"flex", alignItems:"center", justifyContent:"center", gap:10, transition:"all .2s", cursor: locating ? "default" : "pointer" }}>
+          <MapPinIco size={16}/>
+          {locating ? t.gettingLocation : t.useMyLocation}
+        </button>
+
+        {locError && (
+          <div style={{ fontSize:12, color:T.red400, textAlign:"center", marginBottom:12, padding:"8px 12px", background:"rgba(248,113,113,0.06)", borderRadius:8, border:"1px solid rgba(248,113,113,0.14)" }}>
+            {locError}
+          </div>
+        )}
+
+        {/* Divider */}
+        <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:16 }}>
+          <div style={{ flex:1, height:1, background:T.border }}/>
+          <span style={{ fontSize:11, fontWeight:700, color:T.textMuted, letterSpacing:1 }}>OR</span>
+          <div style={{ flex:1, height:1, background:T.border }}/>
+        </div>
+
+        {/* Manual address input */}
+        <div style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:8 }}>{t.startingAddress}</div>
+        <input
+          value={fromInput}
+          onChange={e=>setFromInput(e.target.value)}
+          onKeyDown={e=>e.key==="Enter"&&confirm()}
+          placeholder={t.addressPlaceholder}
+          style={{ width:"100%", padding:"13px 14px", border:`1px solid ${fromInput ? T.borderHover : T.border}`, borderRadius:10, fontSize:14, color:T.textPrimary, background:T.bgInput, marginBottom:20, outline:"none", transition:"border .2s" }}
+        />
+
+        {/* Actions */}
+        <div style={{ display:"flex", gap:10 }}>
+          <button onClick={onClose} style={{ flex:1, padding:"13px", borderRadius:12, fontSize:14, fontWeight:600, border:`1px solid ${T.border}`, background:"transparent", color:T.textMuted }}>{t.cancel}</button>
+          <button onClick={confirm} disabled={!fromInput.trim()} style={{ flex:2, padding:"13px", borderRadius:12, fontSize:14, fontWeight:700, border:"none", background: fromInput.trim() ? `linear-gradient(135deg,${T.green700},${T.emerald600})` : "rgba(255,255,255,0.06)", color: fromInput.trim() ? "#fff" : T.textMuted, boxShadow: fromInput.trim() ? "0 2px 12px rgba(34,197,94,0.25)" : "none", transition:"all .2s" }}>{t.getDirectionsBtn}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Map Modal ─────────────────────────────────────────────────────────────────
+function MapModal({ address, from="", mode, onClose, onSwitchMode }) {
+  if (!address) return null;
+  const src = mode === "directions" ? embedDirUrl(address, from) : embedMapUrl(address);
+  const fullUrl = mode === "directions" ? fullDirUrl(address, from) : fullMapsUrl(address);
+  return (
+    <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.75)", backdropFilter:"blur(8px)", zIndex:300, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"flex-end" }} onClick={e=>{ if(e.target===e.currentTarget) onClose(); }}>
+      <div style={{ background:T.bgSecondary, border:`1px solid ${T.border}`, borderRadius:"24px 24px 0 0", width:"100%", maxWidth:430, animation:"slideUp .3s ease", display:"flex", flexDirection:"column", height:"72vh" }}>
+        <div style={{ padding:"16px 20px 12px", flexShrink:0 }}>
+          <div style={{ width:40, height:4, background:T.textMuted, borderRadius:2, margin:"0 auto 16px", opacity:.5 }}/>
+          <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
+            <div style={{ flex:1 }}>
+              <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:4 }}>
+                <MapPinIco size={14}/>
+                <span style={{ fontSize:11, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted }}>{mode === "directions" ? "Directions" : "Location"}</span>
+              </div>
+              <div style={{ fontSize:13, fontWeight:600, color:T.textPrimary, lineHeight:1.4 }}>{address}</div>
+            </div>
+            <button onClick={onClose} style={{ background:T.bgElevated, border:`1px solid ${T.border}`, borderRadius:8, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", color:T.textMuted, flexShrink:0 }}><XIco/></button>
+          </div>
+          <div style={{ display:"flex", gap:8, marginTop:12 }}>
+            {["view","directions"].map(m => (
+              <button key={m} onClick={()=>onSwitchMode(m)} style={{ flex:1, padding:"8px", borderRadius:8, fontSize:12, fontWeight:600, border:`1px solid ${mode===m ? "rgba(34,197,94,0.4)" : T.border}`, background: mode===m ? "rgba(34,197,94,0.12)" : "transparent", color: mode===m ? T.green400 : T.textMuted, display:"flex", alignItems:"center", justifyContent:"center", gap:6, transition:"all .2s" }}>
+                {m==="view" ? <><MapPinIco size={12}/> View Map</> : <><NavIco size={12}/> Directions</>}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div style={{ flex:1, position:"relative", overflow:"hidden", margin:"0 12px 12px" }}>
+          <iframe key={src} src={src} width="100%" height="100%" style={{ border:"none", borderRadius:16, display:"block" }} loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Google Maps"/>
+        </div>
+        <a href={fullUrl} target="_blank" rel="noreferrer" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, padding:"12px 20px 24px", fontSize:12, fontWeight:600, color:T.textMuted, textDecoration:"none" }}>Open in Google Maps ↗</a>
+      </div>
+    </div>
+  );
+}
+
+// ─── Notifications Panel ───────────────────────────────────────────────────────
+function NotificationsPanel({ open, onClose, notifs, onMarkAllRead, onNavigate, t }) {
+  if (!open) return null;
+  const typeColor = { request:T.green400, message:T.blue400, payment:"#a78bfa", reminder:T.amber400 };
+  const typeBg    = { request:"34,197,94", message:"96,165,250", payment:"167,139,250", reminder:"251,191,36" };
+  const typeTab   = { request:"home", message:"messages", payment:"payments", reminder:"home" };
+  const unread = notifs.filter(n=>!n.read).length;
+  return (
+    <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.72)", backdropFilter:"blur(8px)", zIndex:200, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div style={{ background:T.bgSecondary, border:`1px solid ${T.border}`, borderRadius:"24px 24px 0 0", width:"100%", maxWidth:430, maxHeight:"80vh", display:"flex", flexDirection:"column", animation:"slideUp .3s ease" }}>
+        <div style={{ padding:"20px 20px 16px", borderBottom:`1px solid ${T.border}`, flexShrink:0 }}>
+          <div style={{ width:40, height:4, background:T.textMuted, borderRadius:2, margin:"0 auto 16px", opacity:.5 }}/>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+            <div>
+              <div style={{ fontSize:18, fontWeight:700, color:T.textBright }}>{t.notifsTitle}</div>
+              <div style={{ fontSize:11, color:T.textMuted, marginTop:2 }}>{unread > 0 ? t.unread_badge(unread) : t.allCaughtUp}</div>
+            </div>
+            {unread > 0 && <button onClick={onMarkAllRead} style={{ fontSize:11, fontWeight:600, padding:"6px 14px", borderRadius:9999, border:`1px solid ${T.border}`, background:"transparent", color:T.textMuted, cursor:"pointer" }}>{t.markAllRead}</button>}
+          </div>
+        </div>
+        <div style={{ overflowY:"auto", flex:1, paddingBottom:32 }}>
+          {notifs.length === 0 ? (
+            <div style={{ textAlign:"center", padding:"40px 20px", color:T.textMuted, fontSize:13 }}>{t.allCaughtUpEmoji}</div>
+          ) : notifs.map(n => (
+            <div key={n.id} onClick={()=>{ onNavigate(typeTab[n.type]||"home", n.id); }} style={{ display:"flex", gap:14, padding:"14px 20px", background: n.read ? "transparent" : "rgba(34,197,94,0.03)", borderBottom:`1px solid ${T.border}`, cursor:"pointer", transition:"background .15s" }}>
+              <div style={{ width:38, height:38, borderRadius:10, flexShrink:0, background:`rgba(${typeBg[n.type]||"34,197,94"},.12)`, border:`1px solid rgba(${typeBg[n.type]||"34,197,94"},.2)`, display:"flex", alignItems:"center", justifyContent:"center", color: typeColor[n.type]||T.green400 }}>
+                {n.type==="message" ? <MsgIco/> : n.type==="payment" ? <PayIco/> : <BellIco/>}
+              </div>
+              <div style={{ flex:1 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", gap:8 }}>
+                  <span style={{ fontSize:13, fontWeight:600, color: n.read ? T.textSecond : T.textPrimary }}>{n.title}</span>
+                  <span style={{ fontSize:10, color:T.textMuted, flexShrink:0 }}>{n.time}</span>
+                </div>
+                <div style={{ fontSize:12, color:T.textMuted, marginTop:3 }}>{n.body}</div>
+              </div>
+              {!n.read && <div style={{ width:7, height:7, borderRadius:"50%", background:T.green400, flexShrink:0, marginTop:5, boxShadow:"0 0 6px rgba(34,197,94,0.5)" }}/>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Shared styles ─────────────────────────────────────────────────────────────
+const GlobalStyles = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(34,197,94,0.15);border-radius:10px}
+    input,textarea,select{font-family:inherit;outline:none}
+    button{font-family:inherit;cursor:pointer;border:none}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    @keyframes toastIn{from{transform:translateX(-50%) translateY(-80px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+    @keyframes toastOut{from{transform:translateX(-50%) translateY(0);opacity:1}to{transform:translateX(-50%) translateY(-80px);opacity:0}}
+    .fade-up{animation:fadeUp .3s ease}
+  `}</style>
+);
+
+function Toast({ msg, visible }) {
+  return (<div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background:T.bgElevated, border:`1px solid ${T.borderHover}`, color:T.green400, padding:"12px 22px", borderRadius:9999, fontSize:13, fontWeight:500, zIndex:500, backdropFilter:"blur(12px)", boxShadow:"0 4px 20px rgba(0,0,0,.4)", animation:`${visible ? "toastIn" : "toastOut"} .3s ease forwards`, pointerEvents:"none" }}>{msg}</div>);
+}
+
+function Modal({ open, onClose, children }) {
+  if (!open) return null;
+  return (
+    <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.72)", backdropFilter:"blur(8px)", zIndex:200, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div style={{ background:T.bgSecondary, border:`1px solid ${T.border}`, borderRadius:"24px 24px 0 0", width:"100%", maxWidth:430, maxHeight:"85vh", overflowY:"auto", padding:"24px 20px 48px", animation:"slideUp .3s ease" }}>
+        <div style={{ width:40, height:4, background:T.textMuted, borderRadius:2, margin:"0 auto 20px", opacity:.5 }}/>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Input({ label, ...props }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <div style={{ marginBottom:16 }}>
+      {label && <label style={{ display:"block", fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:6 }}>{label}</label>}
+      <input {...props} onFocus={e=>{ setFocused(true); props.onFocus?.(e); }} onBlur={e=>{ setFocused(false); props.onBlur?.(e); }}
+        style={{ width:"100%", padding:"12px 14px", border:`1px solid ${focused ? T.borderFocus : T.border}`, borderRadius:8, fontSize:14, color:T.textPrimary, background:T.bgInput, boxShadow: focused ? "0 0 10px rgba(34,197,94,0.08)" : "none", transition:"all .2s", ...props.style }}/>
+    </div>
+  );
+}
+
+function Select({ label, children, ...props }) {
+  return (
+    <div style={{ marginBottom:16 }}>
+      {label && <label style={{ display:"block", fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:6 }}>{label}</label>}
+      <select {...props} style={{ width:"100%", padding:"12px 14px", border:`1px solid ${T.border}`, borderRadius:8, fontSize:14, color:T.textPrimary, background:T.bgInput, appearance:"none", ...props.style }}>{children}</select>
+    </div>
+  );
+}
+
+function GreenBtn({ children, style, ...props }) {
+  return (<button {...props} style={{ width:"100%", padding:"14px", background:`linear-gradient(135deg, ${T.green700}, ${T.emerald600})`, color:"#fff", fontSize:15, fontWeight:700, borderRadius:10, transition:"all .2s", boxShadow:"0 2px 12px rgba(34,197,94,0.25)", ...style }}
+    onMouseEnter={e=>e.currentTarget.style.transform="translateY(-1px)"}
+    onMouseLeave={e=>e.currentTarget.style.transform="none"}
+  >{children}</button>);
+}
+
+function Avatar({ name, color, size=44, radius=12 }) {
+  const initials = name.split(" ").map(n=>n[0]).join("").slice(0,2).toUpperCase();
+  return (<div style={{ width:size, height:size, borderRadius:radius, background:color, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:size*0.32, fontWeight:700, color:"#fff", boxShadow:"0 2px 6px rgba(0,0,0,0.3)" }}>{initials}</div>);
+}
+
+function Card({ title, badge, children, style={} }) {
+  return (
+    <div style={{ background:T.bgCard, backdropFilter:"blur(12px)", borderRadius:16, padding:20, marginBottom:14, border:`1px solid ${T.border}`, boxShadow:"0 1px 3px rgba(0,0,0,0.3)", transition:"all .25s", ...style }}
+      onMouseEnter={e=>{ e.currentTarget.style.borderColor=T.borderHover; e.currentTarget.style.boxShadow=T.glow; }}
+      onMouseLeave={e=>{ e.currentTarget.style.borderColor=T.border; e.currentTarget.style.boxShadow="0 1px 3px rgba(0,0,0,0.3)"; }}>
+      {title && (
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
+          <span style={{ fontSize:11, fontWeight:700, textTransform:"uppercase", letterSpacing:"1.2px", color:T.textMuted }}>{title}</span>
+          {badge && <span style={{ fontSize:11, fontWeight:600, padding:"4px 10px", borderRadius:9999, background:"rgba(34,197,94,0.1)", color:T.green400, border:"1px solid rgba(34,197,94,0.15)" }}>{badge}</span>}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
+
+// ─── App Root ──────────────────────────────────────────────────────────────────
+function App() {
+  const [tab, setTab] = useState("home");
+  const [clients, setClients] = useState(INIT_CLIENTS);
+  const [route] = useState(INIT_ROUTE);
+  const [convos, setConvos] = useState(INIT_CONVOS);
+  const [payments, setPayments] = useState(INIT_PAYMENTS);
+  const [notifs, setNotifs] = useState(INIT_NOTIFS);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [msgClientId, setMsgClientId] = useState(null);
+  const [toast, setToast] = useState({ msg:"", visible:false });
+  const [mapModal, setMapModal] = useState({ open:false, address:"", mode:"view", from:"" });
+  const [directionsSheet, setDirectionsSheet] = useState({ open:false, destination:"" });
+  const [appLang, setAppLang] = useState("en");
+  // NEW v8 state
+  const [photos, setPhotos] = useState(INIT_PHOTOS);
+  const [estimates, setEstimates] = useState(INIT_ESTIMATES);
+  const [schedule] = useState(INIT_SCHEDULE);
+
+  const toastTimer = useRef();
+  const t = L[appLang] || L.en;
+
+  const openMap = useCallback((address, mode="view", from="") => { setMapModal({ open:true, address, mode, from }); }, []);
+  const openDirections = useCallback((destination) => { setDirectionsSheet({ open:true, destination }); }, []);
+  const showToast = useCallback((msg) => {
+    clearTimeout(toastTimer.current);
+    setToast({ msg, visible:true });
+    toastTimer.current = setTimeout(() => setToast(t => ({ ...t, visible:false })), 2500);
+  }, []);
+  const goToMessage = useCallback((clientId) => { setMsgClientId(clientId); setTab("messages"); }, []);
+  const markAllNotifsRead = useCallback(() => { setNotifs(prev => prev.map(n => ({...n, read:true}))); }, []);
+  const handleNotifNavigate = useCallback((targetTab, notifId) => {
+    setNotifs(prev => prev.map(n => n.id === notifId ? {...n, read:true} : n));
+    setNotifOpen(false); setTab(targetTab);
+  }, []);
+
+  const totalUnread  = convos.reduce((s,c)=>s+c.unread, 0);
+  const unreadNotifs = notifs.filter(n=>!n.read).length;
+
+  return (
+    <div style={{ fontFamily:"'Inter', -apple-system, sans-serif", background:"#000", color:T.textPrimary, width:"100%", height:"100vh", display:"flex", alignItems:"center", justifyContent:"center" }}>
+    <div style={{ width:430, height:844, background:T.bgPrimary, display:"flex", flexDirection:"column", position:"relative", overflow:"hidden", borderRadius:0 }}>
+      <GlobalStyles/>
+      <div style={{ position:"absolute", top:-120, left:"50%", transform:"translateX(-50%)", width:300, height:300, background:"radial-gradient(circle, rgba(34,197,94,0.08) 0%, transparent 70%)", pointerEvents:"none", zIndex:0 }}/>
+      {/* Header */}
+      <div style={{ padding:"14px 20px 10px", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0, zIndex:10 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+          <LeafLogo/>
+          <span style={{ fontSize:20, fontWeight:800, color:T.green400, letterSpacing:3, textTransform:"uppercase" }}>GREEN</span>
+        </div>
+        <div style={{ display:"flex", gap:6 }}>
+          <button onClick={()=>setAppLang(l => l==="en" ? "es" : "en")} style={{ height:36, borderRadius:8, padding:"0 10px", border:`1px solid ${appLang==="es" ? "rgba(34,197,94,0.35)" : T.border}`, background: appLang==="es" ? "rgba(34,197,94,0.10)" : T.bgCard, color: appLang==="es" ? T.green400 : T.textMuted, display:"flex", alignItems:"center", justifyContent:"center", gap:4, backdropFilter:"blur(8px)", transition:"all .25s", fontSize:11, fontWeight:700, letterSpacing:".5px" }}>{appLang==="en" ? "EN" : "ES"}</button>
+          <button onClick={()=>setNotifOpen(true)} style={{ width:36, height:36, borderRadius:8, position:"relative", border:`1px solid ${T.border}`, background:T.bgCard, color:T.textMuted, display:"flex", alignItems:"center", justifyContent:"center", backdropFilter:"blur(8px)", transition:"all .25s" }}>
+            <BellIco/>
+            {unreadNotifs > 0 && <div style={{ position:"absolute", top:5, right:5, width:7, height:7, borderRadius:"50%", background:T.green400, border:`1.5px solid ${T.bgPrimary}`, boxShadow:"0 0 6px rgba(34,197,94,0.6)" }}/>}
+          </button>
+          <button onClick={()=>setTab(cur => cur==="settings" ? "home" : "settings")} style={{ width:36, height:36, borderRadius:8, border:`1px solid ${tab==="settings" ? T.borderHover : T.border}`, background: tab==="settings" ? "rgba(34,197,94,0.1)" : T.bgCard, color: tab==="settings" ? T.green400 : T.textMuted, display:"flex", alignItems:"center", justifyContent:"center", backdropFilter:"blur(8px)", transition:"all .25s" }}><GearIco/></button>
+        </div>
+      </div>
+      {/* Screens */}
+      <div style={{ flex:1, overflow:"hidden", zIndex:1, display:"flex", flexDirection:"column" }}>
+        {tab==="home"     && <HomeTab clients={clients} route={route} setTab={setTab} openMap={openMap} openDirections={openDirections} requests={PENDING_REQUESTS} setClients={setClients} showToast={showToast} t={t} schedule={schedule} estimates={estimates} setEstimates={setEstimates}/>}
+        {tab==="messages" && <MessagesTab convos={convos} setConvos={setConvos} clients={clients} showToast={showToast} targetClientId={msgClientId} clearTarget={()=>setMsgClientId(null)} t={t}/>}
+        {tab==="clients"  && <ClientsTab clients={clients} setClients={setClients} payments={payments} setPayments={setPayments} showToast={showToast} openMap={openMap} openDirections={openDirections} onMessage={goToMessage} t={t} photos={photos} setPhotos={setPhotos}/>}
+        {tab==="payments" && <PaymentsTab payments={payments} setPayments={setPayments} clients={clients} showToast={showToast} t={t}/>}
+        {tab==="settings" && <SettingsTab showToast={showToast} t={t} appLang={appLang} setAppLang={setAppLang}/>}
+      </div>
+      {/* Bottom Nav */}
+      <div style={{ flexShrink:0, background:"rgba(8,12,10,0.96)", backdropFilter:"blur(24px)", borderTop:`1px solid ${T.border}`, display:"flex", justifyContent:"space-around", padding:"4px 0 16px", zIndex:100 }}>
+        {[
+          { id:"home", label:t.navHome, icon:<HomeIco/> },
+          { id:"messages", label:t.navMessages, icon:<MsgIco/>, badge:totalUnread },
+          { id:"clients", label:t.navClients, icon:<ClientIco/> },
+          { id:"payments", label:t.navPayments, icon:<PayIco/> },
+        ].map(nav => (
+          <button key={nav.id} onClick={()=>setTab(nav.id)} style={{ background:"none", color: tab===nav.id ? T.green400 : T.textMuted, display:"flex", flexDirection:"column", alignItems:"center", gap:4, padding:"10px 18px", fontSize:9, fontWeight:600, letterSpacing:1, textTransform:"uppercase", transition:"all .25s", position:"relative" }}>
+            {tab===nav.id && <div style={{ position:"absolute", top:-1, width:24, height:2, background:T.green500, borderRadius:"0 0 2px 2px", boxShadow:"0 0 10px rgba(34,197,94,0.6)" }}/>}
+            <div style={{ position:"relative" }}>
+              {nav.icon}
+              {nav.badge > 0 && <div style={{ position:"absolute", top:-4, right:-6, width:6, height:6, borderRadius:"50%", background:T.green400, border:`1.5px solid ${T.bgPrimary}`, boxShadow:"0 0 6px rgba(34,197,94,0.6)" }}/>}
+            </div>
+            {nav.label}
+          </button>
+        ))}
+      </div>
+      {toast.visible && <Toast msg={toast.msg} visible={toast.visible}/>}
+      {notifOpen && <NotificationsPanel open={notifOpen} onClose={()=>setNotifOpen(false)} notifs={notifs} onMarkAllRead={markAllNotifsRead} onNavigate={handleNotifNavigate} t={t}/>}
+      {mapModal.open && <MapModal address={mapModal.address} from={mapModal.from} mode={mapModal.mode} onClose={()=>setMapModal(m=>({...m, open:false}))} onSwitchMode={(mode)=>setMapModal(m=>({...m, mode}))}/>}
+      <DirectionsSheet
+        open={directionsSheet.open}
+        destination={directionsSheet.destination}
+        onClose={()=>setDirectionsSheet(s=>({...s, open:false}))}
+        onConfirm={(from)=>{ setDirectionsSheet(s=>({...s, open:false})); openMap(directionsSheet.destination, "directions", from); }}
+        t={t}
+      />
+    </div>
+    </div>
+  );
+}
+
+// ─── HOME ──────────────────────────────────────────────────────────────────────
+function HomeTab({ clients, route, setTab, openMap, openDirections, requests=[], setClients, showToast, t, schedule, estimates, setEstimates }) {
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour<12 ? t.morning : hour<17 ? t.afternoon : t.evening;
+  const cm = now.getMonth();
+  const dow = now.getDay();
+  const dayLabels = t.dayLabels;
+
+  const [reqList, setReqList] = useState(requests);
+  const [estimateModal, setEstimateModal] = useState(null); // request obj or null
+  const [estItems, setEstItems] = useState([{ desc:"", amount:"" }]);
+  const [estNote, setEstNote] = useState("");
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calDay, setCalDay] = useState(dow);
+
+  const acceptReq = (req) => {
+    setReqList(r => r.filter(x => x.id !== req.id));
+    setClients(prev => [...prev, { id:Date.now(), name:req.name, phone:"", address:"", service:req.service, freq:"Weekly", color:CLIENT_COLORS[prev.length % CLIENT_COLORS.length] }]);
+    showToast(t.addedAsClient(req.name));
+  };
+  const declineReq = (id) => setReqList(r=>r.filter(x=>x.id!==id));
+
+  const openEstimate = (req) => {
+    setEstItems([{ desc: req.service, amount:"" }]);
+    setEstNote("");
+    setEstimateModal(req);
+  };
+  const sendEstimate = () => {
+    const total = estItems.reduce((s,li)=>s+(parseFloat(li.amount)||0), 0);
+    if (total<=0) { showToast(t.addItemAmounts); return; }
+    setEstimates(prev => [...prev, { id:Date.now(), clientId:0, name:estimateModal.name, service:estimateModal.service, items:estItems.map(i=>({desc:i.desc,amount:parseFloat(i.amount)||0})), status:"pending", date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) }]);
+    setEstimateModal(null);
+    showToast(t.estimateSent);
+  };
+  const estTotal = estItems.reduce((s,li)=>s+(parseFloat(li.amount)||0), 0);
+
+  const calJobs = schedule[calDay] || [];
+
+  return (
+    <div className="fade-up" style={{ display:"flex", flexDirection:"column", flex:1, overflow:"hidden" }}>
+      {/* Sticky: Date hero */}
+      <div style={{ flexShrink:0, padding:"8px 20px 12px", background:T.bgPrimary, zIndex:5 }}>
+        <div style={{ fontSize:11, fontWeight:700, color:T.green500, letterSpacing:"2.5px", textTransform:"uppercase" }}>{t.days[dow]}</div>
+        <div style={{ fontFamily:"'Playfair Display', serif", fontSize:26, fontWeight:700, color:T.textBright, marginTop:2 }}>{t.months[cm]} {now.getDate()}, {now.getFullYear()}</div>
+        <div style={{ fontSize:13, color:T.textSecond, marginTop:4 }}>{greeting} — {t.stopsToday(route.length)}</div>
+      </div>
+      {/* Scrollable content */}
+      <div style={{ flex:1, overflowY:"auto", overflowX:"hidden", padding:"0 20px 20px" }}>
+
+      {/* Today's Route */}
+      <Card title={t.todaysRoute} badge={t.clients_badge(route.length)}>
+        {route.map(r => {
+          const c = clients.find(cl=>cl.id===r.clientId);
+          if (!c) return null;
+          const sc = r.status==="done" ? { label:t.done } : r.status==="next" ? { label:t.next } : { label:t.upcoming };
+          return (
+            <div key={r.clientId} style={{ display:"flex", alignItems:"center", gap:14, padding:"13px 0", borderBottom:`1px solid ${T.border}` }}>
+              <span style={{ fontSize:11, fontWeight:600, color:T.textMuted, width:52, textAlign:"center", flexShrink:0 }}>{r.time}</span>
+              <div style={{ width:10, height:10, borderRadius:"50%", flexShrink:0, border: r.status==="done" ? "none" : `2.5px solid ${T.green700}`, background: r.status==="done" ? T.green500 : "transparent", boxShadow: r.status==="done" ? "0 0 8px rgba(34,197,94,0.4)" : "none" }}/>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:14, fontWeight:600, color:T.textPrimary }}>{c.name}</div>
+                <button onClick={()=>openMap(c.address,"view")} style={{ fontSize:11, color:T.textMuted, marginTop:2, display:"flex", alignItems:"center", gap:4, background:"none", border:"none", padding:0, cursor:"pointer", textAlign:"left" }}><MapPinIco/>{c.address}</button>
+              </div>
+              <button onClick={()=>openDirections(c.address)} style={{ display:"flex", alignItems:"center", gap:4, padding:"5px 10px", borderRadius:9999, border:`1px solid ${T.border}`, background:"transparent", fontSize:10, fontWeight:700, color:T.green400, cursor:"pointer", flexShrink:0, transition:"all .2s" }}><NavIco/> {t.go}</button>
+            </div>
+          );
+        })}
+      </Card>
+
+      {/* NEW v8: Weekly Calendar */}
+      <Card title={t.weeklySchedule} badge={<span onClick={()=>setCalendarOpen(v=>!v)} style={{ cursor:"pointer", display:"flex", alignItems:"center", gap:4 }}><CalendarIco size={12}/> {calendarOpen ? "▲" : "▼"}</span>}>
+        {/* Day selector pills */}
+        <div style={{ display:"flex", gap:4, marginBottom: calendarOpen ? 14 : 0 }}>
+          {[1,2,3,4,5,6,0].map(d => {
+            const jobs = (schedule[d]||[]).length;
+            const isToday = d === dow;
+            const sel = d === calDay;
+            return (
+              <button key={d} onClick={()=>{ setCalDay(d); if(!calendarOpen) setCalendarOpen(true); }} style={{
+                flex:1, padding:"8px 2px", borderRadius:10, fontSize:10, fontWeight:700,
+                border:`1px solid ${sel ? "rgba(34,197,94,0.4)" : T.border}`,
+                background: sel ? "rgba(34,197,94,0.15)" : "transparent",
+                color: sel ? T.green400 : isToday ? T.textPrimary : T.textMuted,
+                display:"flex", flexDirection:"column", alignItems:"center", gap:3, transition:"all .2s",
+              }}>
+                <span>{dayLabels[d]}</span>
+                {jobs > 0 && <div style={{ width:5, height:5, borderRadius:"50%", background: sel ? T.green400 : T.textMuted }}/>}
+              </button>
+            );
+          })}
+        </div>
+        {/* Expanded day schedule */}
+        {calendarOpen && (
+          <div style={{ animation:"fadeUp .2s ease" }}>
+            {calJobs.length === 0 ? (
+              <div style={{ textAlign:"center", padding:"20px 0", color:T.textMuted, fontSize:12 }}>{t.noJobsDay}</div>
+            ) : calJobs.map((job,i) => {
+              const c = clients.find(cl=>cl.id===job.clientId);
+              if (!c) return null;
+              return (
+                <div key={i} style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 0", borderBottom: i<calJobs.length-1 ? `1px solid ${T.border}` : "none" }}>
+                  <span style={{ fontSize:11, fontWeight:600, color:T.textMuted, width:56, textAlign:"center", flexShrink:0 }}>{job.time}</span>
+                  <Avatar name={c.name} color={c.color} size={30} radius={8}/>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:13, fontWeight:600, color:T.textPrimary }}>{c.name}</div>
+                    <div style={{ fontSize:11, color:T.textMuted }}>{c.service} · <span style={{ color:T.green400, fontSize:10 }}>{t.recurringLabel}</span></div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+
+      {/* Pending Homeowner Requests — with Estimate button */}
+      {reqList.length > 0 && (
+        <Card title={t.newRequests} badge={t.pending_badge(reqList.length)}>
+          {reqList.map((req, idx) => (
+            <div key={req.id} style={{ display:"flex", gap:12, padding:"12px 0", borderBottom: idx < reqList.length-1 ? `1px solid ${T.border}` : "none" }}>
+              <div style={{ width:38, height:38, borderRadius:"50%", flexShrink:0, background:"rgba(34,197,94,0.12)", border:"1.5px solid rgba(34,197,94,0.25)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontWeight:700, color:T.green400 }}>{req.avatar}</div>
+              <div style={{ flex:1 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline" }}>
+                  <span style={{ fontSize:13, fontWeight:600, color:T.textPrimary }}>{req.name}</span>
+                  <span style={{ fontSize:10, color:T.textMuted }}>{req.time}</span>
+                </div>
+                <div style={{ fontSize:11, color:T.green400, marginTop:2, fontWeight:600 }}>{req.service}</div>
+                <div style={{ fontSize:11, color:T.textSecond, marginTop:3 }}>{req.note}</div>
+                <div style={{ display:"flex", gap:7, marginTop:9 }}>
+                  <button onClick={()=>acceptReq(req)} style={{ fontSize:11, fontWeight:700, padding:"4px 14px", borderRadius:9999, background:"rgba(34,197,94,0.15)", border:"1px solid rgba(34,197,94,0.35)", color:T.green400, cursor:"pointer" }}>{t.accept}</button>
+                  <button onClick={()=>openEstimate(req)} style={{ fontSize:11, fontWeight:700, padding:"4px 14px", borderRadius:9999, background:"rgba(96,165,250,0.10)", border:"1px solid rgba(96,165,250,0.25)", color:T.blue400, cursor:"pointer" }}>{t.sendEstimate}</button>
+                  <button onClick={()=>declineReq(req.id)} style={{ fontSize:11, fontWeight:700, padding:"4px 14px", borderRadius:9999, background:"transparent", border:`1px solid ${T.border}`, color:T.textMuted, cursor:"pointer" }}>{t.decline}</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </Card>
+      )}
+
+      {/* Estimates Status */}
+      {estimates.length > 0 && (
+        <Card title={t.estimateStatus} badge={`${estimates.length}`}>
+          {estimates.map(est => {
+            const sc = est.status==="accepted" ? { color:T.green400, bg:"rgba(34,197,94,0.1)", border:"rgba(34,197,94,0.15)", label:t.accepted }
+                     : est.status==="declined" ? { color:T.red400, bg:"rgba(239,68,68,0.08)", border:"rgba(239,68,68,0.12)", label:t.declined }
+                     : { color:T.amber400, bg:"rgba(251,191,36,0.08)", border:"rgba(251,191,36,0.12)", label:t.pending };
+            const total = est.items.reduce((s,i)=>s+i.amount, 0);
+            return (
+              <div key={est.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.border}` }}>
+                <div style={{ width:36, height:36, borderRadius:10, background:"rgba(96,165,250,0.10)", border:"1px solid rgba(96,165,250,0.15)", display:"flex", alignItems:"center", justifyContent:"center", color:T.blue400, flexShrink:0 }}><ClipIco size={16}/></div>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, fontWeight:600, color:T.textPrimary }}>{est.name}</div>
+                  <div style={{ fontSize:11, color:T.textMuted }}>{est.service} · {est.date}</div>
+                </div>
+                <span style={{ fontSize:14, fontWeight:700, color:sc.color, marginRight:8 }}>${total.toLocaleString()}</span>
+                <span style={{ fontSize:10, fontWeight:700, padding:"4px 10px", borderRadius:9999, background:sc.bg, color:sc.color, border:`1px solid ${sc.border}` }}>{sc.label}</span>
+              </div>
+            );
+          })}
+        </Card>
+      )}
+
+      </div>{/* end scrollable */}
+
+      {/* Estimate Modal */}
+      <Modal open={!!estimateModal} onClose={()=>setEstimateModal(null)}>
+        {estimateModal && <>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:20, paddingBottom:16, borderBottom:`1px solid ${T.border}` }}>
+            <div>
+              <div style={{ fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, color:T.textBright }}>{t.estimateTitle}</div>
+              <div style={{ fontSize:12, color:T.textMuted }}>{t.estimateFor} {estimateModal.name}</div>
+            </div>
+            <div style={{ textAlign:"right" }}>
+              <div style={{ fontSize:11, color:T.textMuted }}>{t.date}</div>
+              <div style={{ fontSize:14, fontWeight:600, color:T.textPrimary }}>{new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</div>
+            </div>
+          </div>
+          <div style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:8 }}>{t.estimateItems}</div>
+          {estItems.map((li,i) => (
+            <div key={i} style={{ display:"flex", gap:8, marginBottom:8 }}>
+              <input value={li.desc} onChange={e=>setEstItems(prev=>prev.map((l,j)=>j===i?{...l,desc:e.target.value}:l))} placeholder={t.estimateDesc}
+                style={{ flex:3, padding:"11px 12px", border:`1px solid ${T.border}`, borderRadius:8, fontSize:13, color:T.textPrimary, background:T.bgInput }}/>
+              <input type="number" value={li.amount} onChange={e=>setEstItems(prev=>prev.map((l,j)=>j===i?{...l,amount:e.target.value}:l))} placeholder="$0"
+                style={{ flex:1, padding:"11px 12px", border:`1px solid ${T.border}`, borderRadius:8, fontSize:13, color:T.textPrimary, background:T.bgInput }}/>
+              {estItems.length>1 && <button onClick={()=>setEstItems(prev=>prev.filter((_,j)=>j!==i))} style={{ background:"none", color:T.textMuted, padding:"0 4px" }}><XIco/></button>}
+            </div>
+          ))}
+          <button onClick={()=>setEstItems(prev=>[...prev,{desc:"",amount:""}])} style={{ width:"100%", padding:"9px", border:`1px dashed ${T.textMuted}`, background:"none", borderRadius:8, fontSize:13, fontWeight:600, color:T.textMuted, marginBottom:12 }}>{t.addLineItem}</button>
+          <textarea value={estNote} onChange={e=>setEstNote(e.target.value)} placeholder={t.estimateNote} rows={2}
+            style={{ width:"100%", padding:"11px 12px", border:`1px solid ${T.border}`, borderRadius:8, fontSize:13, color:T.textPrimary, background:T.bgInput, resize:"none", marginBottom:12 }}/>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"16px 0", borderTop:`1px solid ${T.border}`, marginBottom:8 }}>
+            <span style={{ fontSize:12, fontWeight:700, color:T.textMuted, textTransform:"uppercase", letterSpacing:1 }}>{t.subtotal}</span>
+            <span style={{ fontFamily:"'Playfair Display', serif", fontSize:28, fontWeight:700, color:T.blue400 }}>${estTotal.toFixed(2)}</span>
+          </div>
+          <GreenBtn onClick={sendEstimate}>{t.sendEstimate}</GreenBtn>
+        </>}
+      </Modal>
+    </div>
+  );
+}
+
+// ─── MESSAGES ──────────────────────────────────────────────────────────────────
+function MessagesTab({ convos, setConvos, clients, showToast, targetClientId, clearTarget, t }) {
+  const [activeCid, setActiveCid] = useState(null);
+  const [search, setSearch] = useState("");
+  const [msg, setMsg] = useState("");
+  const [globalES, setGlobalES] = useState(false);
+  const [chatES, setChatES] = useState(false);
+  const msgEnd = useRef();
+
+  useEffect(()=>{ msgEnd.current?.scrollIntoView({ behavior:"smooth" }); }, [activeCid, convos]);
+  const openChat = (idx) => { setConvos(prev => prev.map((c,i) => i===idx ? {...c, unread:0} : c)); setActiveCid(idx); setChatES(false); };
+  useEffect(()=>{
+    if (targetClientId != null) { const idx = convos.findIndex(cv => cv.clientId === targetClientId); if (idx !== -1) openChat(idx); clearTarget?.(); }
+  }, [targetClientId, convos, clearTarget]);
+
+  const sendMsg = () => {
+    if (!msg.trim() || activeCid===null) return;
+    const time = new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    setConvos(prev => prev.map((c,i) => i===activeCid ? { ...c, messages:[...c.messages, { from:"me", en:msg, es:"", time }] } : c));
+    setMsg("");
+  };
+
+  const active = activeCid !== null ? convos[activeCid] : null;
+  const activeClient = active ? clients.find(cl=>cl.id===active.clientId) : null;
+
+  if (active && activeClient) return (
+    <div className="fade-up" style={{ display:"flex", flexDirection:"column", flex:1, overflow:"hidden" }}>
+      <div style={{ padding:"8px 20px 16px", display:"flex", alignItems:"center", gap:12 }}>
+        <button onClick={()=>setActiveCid(null)} style={{ width:36, height:36, borderRadius:8, border:`1px solid ${T.border}`, background:T.bgCard, color:T.textSecond, display:"flex", alignItems:"center", justifyContent:"center" }}><BackIco/></button>
+        <Avatar name={activeClient.name} color={activeClient.color} size={38} radius={10}/>
+        <div style={{ flex:1 }}>
+          <div style={{ fontSize:16, fontWeight:700, color:T.textPrimary }}>{activeClient.name}</div>
+          <div style={{ fontSize:11, color:T.green400 }}>{t.online}</div>
+        </div>
+        <button onClick={()=>setChatES(v=>!v)} style={{ fontSize:11, padding:"6px 12px", borderRadius:9999, border:`1px solid ${chatES ? "rgba(34,197,94,0.3)" : T.border}`, background: chatES ? "rgba(34,197,94,0.1)" : T.bgCard, color: chatES ? T.green400 : T.textMuted, fontWeight:600 }}>ES</button>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"8px 20px", display:"flex", flexDirection:"column", gap:8 }}>
+        {active.messages.map((m,i) => {
+          const sent = m.from==="me";
+          const main = chatES ? (m.es || m.en) : (m.en || m.es);
+          const sub  = chatES ? (m.en || "") : (m.es || "");
+          return (
+            <div key={i} style={{ display:"flex", justifyContent: sent?"flex-end":"flex-start" }}>
+              <div style={{ maxWidth:"80%", padding:"12px 16px", fontSize:14, lineHeight:1.5, borderRadius: sent ? "18px 18px 6px 18px" : "18px 18px 18px 6px", background: sent ? `linear-gradient(135deg,${T.green700},${T.emerald600})` : T.bgElevated, color: sent ? "#fff" : T.textPrimary, border: sent ? "none" : `1px solid ${T.border}`, boxShadow: sent ? "0 2px 10px rgba(34,197,94,0.15)" : "none" }}>
+                {main}
+                {chatES && sub && <div style={{ fontSize:12, opacity:.7, marginTop:6, paddingTop:6, borderTop:`1px solid ${sent?"rgba(255,255,255,0.12)":T.border}`, fontStyle:"italic" }}>EN: {sub}</div>}
+                <div style={{ fontSize:10, opacity:.5, marginTop:4, textAlign:"right" }}>{m.time}</div>
+              </div>
+            </div>
+          );
+        })}
+        <div ref={msgEnd}/>
+      </div>
+      <div style={{ padding:"12px 20px", display:"flex", gap:8 }}>
+        <input value={msg} onChange={e=>setMsg(e.target.value)} onKeyDown={e=>e.key==="Enter"&&sendMsg()} placeholder={t.typeMessage}
+          style={{ flex:1, padding:"12px 16px", border:`1px solid ${T.border}`, borderRadius:9999, fontSize:14, color:T.textPrimary, background:T.bgInput }}/>
+        <button onClick={sendMsg} style={{ width:44, height:44, borderRadius:"50%", background:`linear-gradient(135deg,${T.green600},${T.emerald600})`, color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 2px 12px rgba(34,197,94,0.3)" }}><SendIco/></button>
+      </div>
+    </div>
+  );
+
+  const filtered = convos.filter(cv=>{ const c = clients.find(cl=>cl.id===cv.clientId); return c?.name.toLowerCase().includes(search.toLowerCase()); });
+
+  return (
+    <div className="fade-up" style={{ display:"flex", flexDirection:"column", flex:1, overflow:"hidden" }}>
+      {/* Sticky: Title + Search */}
+      <div style={{ flexShrink:0, padding:"8px 20px 12px", background:T.bgPrimary, zIndex:5 }}>
+        <div style={{ fontSize:18, fontWeight:700, color:T.textBright, marginBottom:4 }}>{t.messages}</div>
+        <div style={{ fontSize:12, color:T.textMuted, marginBottom:12 }}>{t.chatSubtitle}</div>
+        <div style={{ display:"flex", gap:8 }}>
+          <div style={{ flex:1, display:"flex", alignItems:"center", gap:8, background:T.bgInput, border:`1px solid ${T.border}`, borderRadius:10, padding:"10px 14px" }}>
+            <SearchIco/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchConvos} style={{ border:"none", background:"transparent", fontSize:14, color:T.textPrimary, width:"100%" }}/>
+          </div>
+          <button onClick={()=>setGlobalES(v=>!v)} style={{ padding:"10px 14px", border:`1px solid ${globalES?"rgba(34,197,94,0.3)":T.border}`, background: globalES?"rgba(34,197,94,0.1)":T.bgInput, borderRadius:10, fontSize:13, fontWeight:600, color: globalES?T.green400:T.textSecond, whiteSpace:"nowrap" }}>ES</button>
+        </div>
+      </div>
+      {/* Scrollable conversation list */}
+      <div style={{ flex:1, overflowY:"auto", overflowX:"hidden", padding:"0 20px 20px" }}>
+      <div style={{ display:"flex", flexDirection:"column", gap:2 }}>
+        {filtered.map((cv,idx) => {
+          const c = clients.find(cl=>cl.id===cv.clientId); if (!c) return null;
+          const last = cv.messages[cv.messages.length-1];
+          if (!last) return null;
+          const preview = globalES ? (last.es || last.en) : (last.en || last.es);
+          const origIdx = convos.indexOf(cv);
+          return (
+            <div key={cv.clientId} onClick={()=>openChat(origIdx)} style={{ display:"flex", alignItems:"center", gap:14, padding:"14px", borderRadius:10, cursor:"pointer", border:"1px solid transparent", transition:"all .2s" }}
+              onMouseEnter={e=>{ e.currentTarget.style.background=T.bgCard; e.currentTarget.style.borderColor=T.border; }}
+              onMouseLeave={e=>{ e.currentTarget.style.background="transparent"; e.currentTarget.style.borderColor="transparent"; }}>
+              <Avatar name={c.name} color={c.color} size={44} radius={12}/>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
+                  <span style={{ fontSize:14, fontWeight:600 }}>{c.name}</span>
+                  <span style={{ fontSize:10, color:T.textMuted }}>{last.time}</span>
+                </div>
+                <div style={{ fontSize:12, color: cv.unread ? T.green400 : T.textMuted, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", fontWeight: cv.unread?600:400 }}>{preview}</div>
+              </div>
+              {cv.unread > 0 && <div style={{ minWidth:18, height:18, borderRadius:9999, background:T.green500, fontSize:10, fontWeight:700, color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", padding:"0 4px", boxShadow:"0 0 8px rgba(34,197,94,0.4)" }}>{cv.unread}</div>}
+            </div>
+          );
+        })}
+      </div>
+      </div>{/* end scrollable */}
+    </div>
+  );
+}
+
+// ─── CLIENTS ───────────────────────────────────────────────────────────────────
+const SERVICES = ["Lawn Care","Landscaping","Tree Trimming","Garden Design","Maintenance"];
+const FREQS    = ["Weekly","Bi-Weekly","Monthly","One-Time"];
+
+function ClientsTab({ clients, setClients, payments, setPayments, showToast, openMap, openDirections, onMessage, t, photos, setPhotos }) {
+  const [search, setSearch] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [invoiceModal, setInvoiceModal] = useState(null);
+  const [photoModal, setPhotoModal] = useState(null); // clientId
+  const [form, setForm] = useState({ name:"", phone:"", address:"", service:"Lawn Care", freq:"Weekly" });
+  const [editId, setEditId] = useState(null);
+  const [lineItems, setLineItems] = useState([{ desc:"", amount:"" }]);
+  const [newPhotoType, setNewPhotoType] = useState("before");
+  const [newPhotoNote, setNewPhotoNote] = useState("");
+
+  const filtered = clients.filter(c=> c.name.toLowerCase().includes(search.toLowerCase()) || c.address.toLowerCase().includes(search.toLowerCase()));
+  const openAdd = () => { setEditId(null); setForm({ name:"", phone:"", address:"", service:"Lawn Care", freq:"Weekly" }); setModalOpen(true); };
+  const openEdit = (c) => { setEditId(c.id); setForm({ name:c.name, phone:c.phone, address:c.address, service:c.service, freq:c.freq }); setModalOpen(true); };
+  const saveClient = () => {
+    if (!form.name.trim()) return;
+    if (editId !== null) { setClients(prev => prev.map(c => c.id===editId ? { ...c, ...form } : c)); showToast(t.clientUpdated); }
+    else { setClients(prev => [...prev, { id:Date.now(), ...form, color:CLIENT_COLORS[prev.length % CLIENT_COLORS.length] }]); showToast(t.clientAdded); }
+    setModalOpen(false);
+  };
+  const deleteClient = () => { if (editId===null) return; setClients(prev => prev.filter(c=>c.id!==editId)); showToast(t.clientDeleted); setModalOpen(false); };
+  const openInvoice = (clientId) => { const c = clients.find(cl=>cl.id===clientId); setLineItems([{ desc: c?.service||"", amount:"" }]); setInvoiceModal(clientId); };
+  const sendInvoice = () => {
+    const total = lineItems.reduce((s,li)=>s+(parseFloat(li.amount)||0), 0);
+    if (total<=0) { showToast(t.addItemAmounts); return; }
+    setPayments(prev => [...prev, { id:Date.now(), clientId:invoiceModal, amount:total, date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}), status:"unpaid", invoice:`INV-${String(prev.length+1).padStart(3,"0")}` }]);
+    setInvoiceModal(null); showToast(t.invoiceSent);
+  };
+  const addPhoto = () => {
+    if (!photoModal) return;
+    setPhotos(prev => [...prev, { id:Date.now(), clientId:photoModal, type:newPhotoType, date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}), note:newPhotoNote, color: newPhotoType==="before" ? "#2563eb" : "#16a34a" }]);
+    setNewPhotoNote(""); showToast(t.photoAdded);
+  };
+
+  const invoiceClient = invoiceModal ? clients.find(c=>c.id===invoiceModal) : null;
+  const invoiceTotal = lineItems.reduce((s,li)=>s+(parseFloat(li.amount)||0), 0);
+  const photoClient = photoModal ? clients.find(c=>c.id===photoModal) : null;
+  const clientPhotos = photoModal ? photos.filter(p=>p.clientId===photoModal) : [];
+
+  return (
+    <div className="fade-up" style={{ display:"flex", flexDirection:"column", flex:1, overflow:"hidden" }}>
+      {/* Sticky: Title + Search + Add */}
+      <div style={{ flexShrink:0, padding:"8px 20px 12px", background:T.bgPrimary, zIndex:5 }}>
+        <div style={{ fontSize:18, fontWeight:700, color:T.textBright, marginBottom:4 }}>{t.clientsTitle}</div>
+        <div style={{ fontSize:12, color:T.textMuted, marginBottom:12 }}>{t.clientsSubtitle}</div>
+        <div style={{ display:"flex", gap:8 }}>
+          <div style={{ flex:1, display:"flex", alignItems:"center", gap:8, background:T.bgInput, border:`1px solid ${T.border}`, borderRadius:10, padding:"10px 14px" }}>
+            <SearchIco/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchClients} style={{ border:"none", background:"transparent", fontSize:14, color:T.textPrimary, width:"100%" }}/>
+          </div>
+          <button onClick={openAdd} style={{ display:"flex", alignItems:"center", gap:6, padding:"10px 16px", background:`linear-gradient(135deg,${T.green700},${T.emerald600})`, color:"#fff", borderRadius:10, fontSize:13, fontWeight:600, boxShadow:"0 2px 12px rgba(34,197,94,0.25)" }}><PlusIco/> {t.add}</button>
+        </div>
+      </div>
+      {/* Scrollable client list */}
+      <div style={{ flex:1, overflowY:"auto", overflowX:"hidden", padding:"0 20px 20px" }}>
+      <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+        {filtered.map(c => (
+          <div key={c.id} onClick={()=>openEdit(c)} style={{ background:T.bgCard, backdropFilter:"blur(12px)", borderRadius:16, padding:18, border:`1px solid ${T.border}`, cursor:"pointer", transition:"all .25s" }}
+            onMouseEnter={e=>{ e.currentTarget.style.borderColor=T.borderHover; e.currentTarget.style.boxShadow=T.glow; }}
+            onMouseLeave={e=>{ e.currentTarget.style.borderColor=T.border; e.currentTarget.style.boxShadow="none"; }}>
+            <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+              <Avatar name={c.name} color={c.color} size={42} radius={12}/>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:14, fontWeight:600, color:T.textPrimary }}>{c.name}</div>
+                <div style={{ fontSize:11, color:T.textMuted, marginTop:2 }}>{c.service} · {c.freq} · {c.phone}</div>
+                <button onClick={e=>{ e.stopPropagation(); openMap(c.address,"view"); }} style={{ fontSize:11, color:T.textMuted, marginTop:4, display:"inline-flex", alignItems:"center", gap:4, background:"none", border:"none", padding:0, cursor:"pointer" }}><MapPinIco/>{c.address}</button>
+              </div>
+            </div>
+            <div style={{ display:"flex", gap:6, marginTop:14, paddingTop:14, borderTop:`1px solid ${T.border}` }}>
+              {[
+                { icon:<PhoneIco/>, label:t.call, hover:T.green400, action:()=>showToast(t.calling(c.phone)) },
+                { icon:<MsgIco/>, label:t.message, hover:T.blue400, action:(e)=>{ e.stopPropagation(); onMessage(c.id); } },
+                { icon:<NavIco size={14}/>, label:t.directions, hover:T.emerald500, action:(e)=>{ e.stopPropagation(); openDirections(c.address); } },
+                { icon:<InvoiceIco/>, label:t.invoice, hover:T.blue400, action:(e)=>{ e.stopPropagation(); openInvoice(c.id); } },
+                { icon:<CameraIco size={14}/>, label:t.photos, hover:T.purple400, action:(e)=>{ e.stopPropagation(); setPhotoModal(c.id); } },
+              ].map(btn => (
+                <button key={btn.label} onClick={e=>{ e.stopPropagation(); btn.action(e); }} style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:5, padding:9, border:`1px solid ${T.border}`, background:"transparent", borderRadius:8, fontSize:11, fontWeight:600, color:T.textMuted, transition:"all .2s" }}
+                  onMouseEnter={e=>{ e.currentTarget.style.borderColor=T.borderHover; e.currentTarget.style.color=btn.hover; }}
+                  onMouseLeave={e=>{ e.currentTarget.style.borderColor=T.border; e.currentTarget.style.color=T.textMuted; }}
+                >{btn.icon} {btn.label}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {filtered.length===0 && <p style={{ textAlign:"center", color:T.textMuted, marginTop:40 }}>{t.noClientsFound}</p>}
+      </div>
+      </div>{/* end scrollable */}
+
+      {/* Add/Edit Client Modal */}
+      <Modal open={modalOpen} onClose={()=>setModalOpen(false)}>
+        <div style={{ fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, color:T.textBright, marginBottom:20 }}>{editId?t.editClient:t.newClient}</div>
+        <Input label={t.fullName} value={form.name} onChange={e=>setForm(p=>({...p,name:e.target.value}))} placeholder="Jane Smith"/>
+        <Input label={t.phone} value={form.phone} onChange={e=>setForm(p=>({...p,phone:e.target.value}))} placeholder="(555) 123-4567"/>
+        <div style={{ fontSize:11, color:T.textMuted, marginTop:-8, marginBottom:16, display:"flex", alignItems:"center", gap:5 }}><MsgIco/> {t.inAppMsg}</div>
+        <Input label={t.homeAddress} value={form.address} onChange={e=>setForm(p=>({...p,address:e.target.value}))} placeholder="123 Oak Lane, City, State"/>
+        <div style={{ display:"flex", gap:12 }}>
+          <Select label={t.serviceType} value={form.service} onChange={e=>setForm(p=>({...p,service:e.target.value}))}>{t.services.map(s=><option key={s}>{s}</option>)}</Select>
+          <Select label={t.frequency} value={form.freq} onChange={e=>setForm(p=>({...p,freq:e.target.value}))}>{t.freqs.map(f=><option key={f}>{f}</option>)}</Select>
+        </div>
+        <GreenBtn onClick={saveClient}>{editId?t.saveChanges:t.addClient}</GreenBtn>
+        {editId && <button onClick={deleteClient} style={{ width:"100%", marginTop:10, padding:12, background:"rgba(239,68,68,0.08)", border:"1px solid rgba(239,68,68,0.15)", borderRadius:10, color:T.red400, fontSize:14, fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}><TrashIco/> {t.deleteClient}</button>}
+      </Modal>
+
+      {/* Invoice Modal */}
+      <Modal open={!!invoiceModal} onClose={()=>setInvoiceModal(null)}>
+        {invoiceClient && <>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:20, paddingBottom:16, borderBottom:`1px solid ${T.border}` }}>
+            <div>
+              <div style={{ fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, color:T.textBright }}>{t.invoiceTitle}</div>
+              <div style={{ fontSize:12, color:T.textMuted }}>INV-{String(payments.length+1).padStart(3,"0")}</div>
+            </div>
+            <div style={{ textAlign:"right" }}>
+              <div style={{ fontSize:11, color:T.textMuted }}>{t.date}</div>
+              <div style={{ fontSize:14, fontWeight:600, color:T.textPrimary }}>{new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</div>
+            </div>
+          </div>
+          <div style={{ marginBottom:16 }}>
+            <div style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:4 }}>{t.billTo}</div>
+            <div style={{ fontSize:15, fontWeight:600, color:T.textPrimary }}>{invoiceClient.name}</div>
+            <div style={{ fontSize:12, color:T.textMuted }}>{invoiceClient.address}</div>
+          </div>
+          <div style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:8 }}>{t.items}</div>
+          {lineItems.map((li,i) => (
+            <div key={i} style={{ display:"flex", gap:8, marginBottom:8 }}>
+              <input value={li.desc} onChange={e=>setLineItems(prev=>prev.map((l,j)=>j===i?{...l,desc:e.target.value}:l))} placeholder={t.serviceDesc} style={{ flex:3, padding:"11px 12px", border:`1px solid ${T.border}`, borderRadius:8, fontSize:13, color:T.textPrimary, background:T.bgInput }}/>
+              <input type="number" value={li.amount} onChange={e=>setLineItems(prev=>prev.map((l,j)=>j===i?{...l,amount:e.target.value}:l))} placeholder="$0" style={{ flex:1, padding:"11px 12px", border:`1px solid ${T.border}`, borderRadius:8, fontSize:13, color:T.textPrimary, background:T.bgInput }}/>
+              {lineItems.length>1 && <button onClick={()=>setLineItems(prev=>prev.filter((_,j)=>j!==i))} style={{ background:"none", color:T.textMuted, padding:"0 4px" }}><XIco/></button>}
+            </div>
+          ))}
+          <button onClick={()=>setLineItems(prev=>[...prev,{desc:"",amount:""}])} style={{ width:"100%", padding:"9px", border:`1px dashed ${T.textMuted}`, background:"none", borderRadius:8, fontSize:13, fontWeight:600, color:T.textMuted, marginBottom:16 }}>{t.addLineItem}</button>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"16px 0", borderTop:`1px solid ${T.border}`, marginBottom:8 }}>
+            <span style={{ fontSize:12, fontWeight:700, color:T.textMuted, textTransform:"uppercase", letterSpacing:1 }}>{t.total}</span>
+            <span style={{ fontFamily:"'Playfair Display', serif", fontSize:28, fontWeight:700, color:T.green400 }}>${invoiceTotal.toFixed(2)}</span>
+          </div>
+          <GreenBtn onClick={sendInvoice}>{t.sendInvoice}</GreenBtn>
+        </>}
+      </Modal>
+
+      {/* NEW v8: Photo Gallery Modal */}
+      <Modal open={!!photoModal} onClose={()=>setPhotoModal(null)}>
+        {photoClient && <>
+          <div style={{ fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, color:T.textBright, marginBottom:4 }}>{t.jobPhotos}</div>
+          <div style={{ fontSize:12, color:T.textMuted, marginBottom:20 }}>{t.photosFor} {photoClient.name}</div>
+
+          {/* Existing photos grid */}
+          {clientPhotos.length > 0 ? (
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:20 }}>
+              {clientPhotos.map(p => (
+                <div key={p.id} style={{ borderRadius:12, overflow:"hidden", border:`1px solid ${T.border}`, background:T.bgElevated }}>
+                  {/* Photo placeholder with gradient */}
+                  <div style={{ height:100, background: p.type==="before" ? "linear-gradient(135deg, #1e3a5f, #2563eb)" : "linear-gradient(135deg, #14532d, #16a34a)", display:"flex", alignItems:"center", justifyContent:"center", position:"relative" }}>
+                    <CameraIco size={28}/>
+                    <span style={{ position:"absolute", top:8, left:8, fontSize:9, fontWeight:700, padding:"2px 8px", borderRadius:9999, background:"rgba(0,0,0,0.5)", color:"#fff", textTransform:"uppercase" }}>{p.type==="before" ? t.before : t.after}</span>
+                  </div>
+                  <div style={{ padding:"8px 10px" }}>
+                    <div style={{ fontSize:11, fontWeight:600, color:T.textPrimary }}>{p.note}</div>
+                    <div style={{ fontSize:10, color:T.textMuted, marginTop:2 }}>{p.date}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ textAlign:"center", padding:"24px 0", color:T.textMuted, fontSize:12, marginBottom:16 }}>{t.noPhotos}</div>
+          )}
+
+          {/* Add photo form */}
+          <div style={{ borderTop:`1px solid ${T.border}`, paddingTop:16 }}>
+            <div style={{ fontSize:11, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:10 }}>{t.addPhoto}</div>
+            <div style={{ display:"flex", gap:8, marginBottom:12 }}>
+              {["before","after"].map(tp => (
+                <button key={tp} onClick={()=>setNewPhotoType(tp)} style={{
+                  flex:1, padding:"10px", borderRadius:10, fontSize:12, fontWeight:700,
+                  border:`1px solid ${newPhotoType===tp ? (tp==="before" ? "rgba(37,99,235,0.4)" : "rgba(34,197,94,0.4)") : T.border}`,
+                  background: newPhotoType===tp ? (tp==="before" ? "rgba(37,99,235,0.12)" : "rgba(34,197,94,0.12)") : "transparent",
+                  color: newPhotoType===tp ? (tp==="before" ? T.blue400 : T.green400) : T.textMuted,
+                  textTransform:"capitalize", transition:"all .2s",
+                }}>{tp==="before" ? t.before : t.after}</button>
+              ))}
+            </div>
+            <input value={newPhotoNote} onChange={e=>setNewPhotoNote(e.target.value)} placeholder={t.photoNote} style={{ width:"100%", padding:"11px 12px", border:`1px solid ${T.border}`, borderRadius:8, fontSize:13, color:T.textPrimary, background:T.bgInput, marginBottom:12 }}/>
+            <div style={{ display:"flex", gap:8 }}>
+              <button onClick={addPhoto} style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:6, padding:"12px", borderRadius:10, background:"rgba(34,197,94,0.12)", border:"1px solid rgba(34,197,94,0.25)", color:T.green400, fontSize:13, fontWeight:600 }}><CameraIco size={14}/> {t.takePhoto}</button>
+              <button onClick={addPhoto} style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:6, padding:"12px", borderRadius:10, background:"rgba(96,165,250,0.08)", border:"1px solid rgba(96,165,250,0.15)", color:T.blue400, fontSize:13, fontWeight:600 }}><ClipIco size={14}/> {t.chooseFromLib}</button>
+            </div>
+          </div>
+        </>}
+      </Modal>
+    </div>
+  );
+}
+
+// ─── PAYMENTS ──────────────────────────────────────────────────────────────────
+function PaymentsTab({ payments, setPayments, clients, showToast, t }) {
+  const now = new Date();
+  const cm = now.getMonth();
+  const monthlyTotal = MONTHLY_DATA[cm] || 0;
+  const yearlyTotal  = MONTHLY_DATA.reduce((a,b)=>a+b, 0);
+  const maxBar = Math.max(...MONTHLY_DATA.filter(v=>v>0));
+  const [payNowModal, setPayNowModal] = useState(null); // payment obj
+  const [selectedMethod, setSelectedMethod] = useState("Apple Pay");
+  const payNowTimer = useRef();
+
+  const togglePaid = (id) => { setPayments(prev=>prev.map(p=>p.id===id ? {...p, status: p.status==="paid"?"unpaid":"paid"} : p)); };
+  const paidCount = payments.filter(p=>p.status==="paid").length;
+
+  const closePayNow = () => { clearTimeout(payNowTimer.current); setPayNowModal(null); };
+
+  const handlePayNow = () => {
+    if (!payNowModal) return;
+    showToast(t.processing);
+    payNowTimer.current = setTimeout(()=>{
+      setPayments(prev=>prev.map(p=>p.id===payNowModal.id ? {...p, status:"paid"} : p));
+      showToast(t.paymentReceived);
+      setPayNowModal(null);
+    }, 1500);
+  };
+
+  return (
+    <div className="fade-up" style={{ display:"flex", flexDirection:"column", flex:1, overflow:"hidden" }}>
+      {/* Sticky: Title + Income cards */}
+      <div style={{ flexShrink:0, padding:"8px 20px 12px", background:T.bgPrimary, zIndex:5 }}>
+        <div style={{ fontSize:18, fontWeight:700, color:T.textBright, marginBottom:4 }}>{t.payments}</div>
+        <div style={{ fontSize:12, color:T.textMuted, marginBottom:12 }}>{t.paymentsSubtitle}</div>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+          {[
+            { label:t.thisMonth, value:`$${monthlyTotal.toLocaleString()}`, change:t.monthChange },
+            { label:t.thisYear,  value:`$${yearlyTotal.toLocaleString()}`,  change:t.yearChange },
+          ].map(c=>(
+            <div key={c.label} style={{ background:T.bgCard, backdropFilter:"blur(12px)", borderRadius:16, padding:16, border:`1px solid ${T.border}`, boxShadow:"0 1px 3px rgba(0,0,0,0.3)" }}>
+              <div style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:"1.2px", color:T.textMuted, marginBottom:6 }}>{c.label}</div>
+              <div style={{ fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, color:T.textBright }}>{c.value}</div>
+              <div style={{ fontSize:11, fontWeight:600, marginTop:4, color:T.green400 }}>{c.change}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Scrollable content */}
+      <div style={{ flex:1, overflowY:"auto", overflowX:"hidden", padding:"0 20px 20px" }}>
+
+      <Card title={t.monthlyBreakdown} badge="2026">
+        <div style={{ display:"flex", alignItems:"flex-end", gap:4, height:164, paddingTop:10 }}>
+          {MONTHLY_DATA.map((val,i) => {
+            const h = maxBar>0 ? Math.max((val/maxBar)*140, val>0?10:0) : 0;
+            const cur = i===cm;
+            return (
+              <div key={i} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:6, flex:1 }}>
+                <div style={{ width:"75%", minWidth:6, borderRadius:"4px 4px 2px 2px", height:h, transition:"height .8s ease", background: cur ? `linear-gradient(180deg,${T.green400},${T.green700})` : val>0 ? "rgba(34,197,94,0.25)" : "rgba(34,197,94,0.06)", boxShadow: cur ? "0 0 12px rgba(34,197,94,0.35)" : "none" }} title={`$${val.toLocaleString()}`}/>
+                <span style={{ fontSize:9, fontWeight:600, color: cur?T.green400:T.textMuted, letterSpacing:".3px" }}>{t.monthsShort[i]}</span>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card title={t.invoiceStatus} badge={t.paidBadge(paidCount, payments.length)}>
+        {[...payments].sort((a,b)=>b.id-a.id).map(p => {
+          const c = clients.find(cl=>cl.id===p.clientId); if (!c) return null;
+          const ac = p.status==="paid" ? T.green400 : p.status==="partial" ? T.amber400 : T.red400;
+          const sc = p.status==="paid" ? { bg:"rgba(34,197,94,0.1)",border:"rgba(34,197,94,0.15)",label:t.paid }
+                   : p.status==="partial" ? { bg:"rgba(251,191,36,0.08)",border:"rgba(251,191,36,0.12)",label:t.partial }
+                   : { bg:"rgba(239,68,68,0.08)",border:"rgba(239,68,68,0.12)",label:t.unpaid };
+          return (
+            <div key={p.id} style={{ display:"flex", alignItems:"center", gap:14, padding:"15px 0", borderBottom:`1px solid ${T.border}` }}>
+              <Avatar name={c.name} color={c.color} size={40} radius={11}/>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:14, fontWeight:600, color:T.textPrimary }}>{c.name}</div>
+                <div style={{ fontSize:12, color:T.textMuted, marginTop:3 }}>{p.invoice} · {p.date}</div>
+              </div>
+              <span style={{ fontSize:15, fontWeight:700, color:ac, flexShrink:0 }}>${p.amount.toLocaleString()}</span>
+              <div style={{ display:"flex", gap:4, flexShrink:0 }}>
+                <button onClick={()=>togglePaid(p.id)} style={{ fontSize:11, fontWeight:700, padding:"5px 12px", borderRadius:9999, background:sc.bg, color:ac, border:`1px solid ${sc.border}`, cursor:"pointer" }}>{sc.label}</button>
+                {p.status !== "paid" && (
+                  <button onClick={()=>setPayNowModal(p)} style={{ fontSize:11, fontWeight:700, padding:"5px 12px", borderRadius:9999, background:"rgba(34,197,94,0.15)", color:T.green400, border:"1px solid rgba(34,197,94,0.3)", cursor:"pointer", display:"flex", alignItems:"center", gap:4 }}>
+                    <DollarIco size={11}/> {t.payNow}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </Card>
+
+      </div>{/* end scrollable */}
+
+      {/* Pay Now Modal */}
+      <Modal open={!!payNowModal} onClose={closePayNow}>
+        {payNowModal && (()=>{
+          const c = clients.find(cl=>cl.id===payNowModal.clientId);
+          return <>
+            <div style={{ textAlign:"center", marginBottom:24 }}>
+              <div style={{ width:56, height:56, borderRadius:16, background:"rgba(34,197,94,0.12)", border:"1px solid rgba(34,197,94,0.2)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", color:T.green400 }}><DollarIco size={28}/></div>
+              <div style={{ fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, color:T.textBright }}>{t.paymentLink}</div>
+              <div style={{ fontSize:12, color:T.textMuted, marginTop:4 }}>{payNowModal.invoice} · {c?.name}</div>
+            </div>
+            <div style={{ background:T.bgElevated, borderRadius:12, padding:20, border:`1px solid ${T.border}`, marginBottom:20 }}>
+              <div style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:8 }}>{t.amountDue}</div>
+              <div style={{ fontFamily:"'Playfair Display', serif", fontSize:36, fontWeight:700, color:T.green400, textAlign:"center" }}>${payNowModal.amount.toLocaleString()}</div>
+            </div>
+            <div style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:1, color:T.textMuted, marginBottom:10 }}>{t.payVia}</div>
+            <div style={{ display:"flex", gap:8, marginBottom:16 }}>
+              {["Apple Pay","Card","Venmo"].map(method => {
+                const sel = selectedMethod === method;
+                return (
+                  <button key={method} onClick={()=>setSelectedMethod(method)} style={{ flex:1, padding:"12px", borderRadius:10, border:`1px solid ${sel ? T.borderFocus : T.border}`, background: sel ? "rgba(34,197,94,0.10)" : T.bgCard, color: sel ? T.green400 : T.textPrimary, fontSize:12, fontWeight:600, transition:"all .2s" }}>
+                    {method}
+                  </button>
+                );
+              })}
+            </div>
+            <GreenBtn onClick={handlePayNow} style={{ marginBottom:12 }}>{t.payNow}</GreenBtn>
+            <button onClick={()=>{ showToast(t.linkCopied); }} style={{ width:"100%", padding:"12px", borderRadius:10, border:`1px solid ${T.border}`, background:"transparent", color:T.textMuted, fontSize:13, fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+              <CopyIco size={14}/> {t.copyLink}
+            </button>
+          </>;
+        })()}
+      </Modal>
+    </div>
+  );
+}
+
+// ─── SETTINGS ──────────────────────────────────────────────────────────────────
+function SettingsTab({ showToast, t, appLang, setAppLang }) {
+  const [profile, setProfile] = useState({ name:"Alex Rivera", business:"Green Pro Landscaping", phone:"(555) 100-2000" });
+  const [notifSettings, setNotifSettings] = useState({ pushNotifs:true, newRequests:true, jobReminders:true, smsAlerts:false, emailSummary:true });
+  const [appSettings, setAppSettings] = useState({ autoAccept:false, bilingualMode:true, darkMode:true });
+  const [editProfile, setEditProfile] = useState(false);
+  const langDisplayName = appLang === "es" ? "Español" : "English";
+  const [serviceRadius, setServiceRadius] = useState("25");
+  const [workHours, setWorkHours] = useState({ start:"07:00", end:"18:00" });
+  const [sheet, setSheet] = useState(null);
+  const [draftLang, setDraftLang] = useState(langDisplayName);
+  const [draftRadius, setDraftRadius] = useState(serviceRadius);
+  const [draftHours, setDraftHours] = useState(workHours);
+
+  const openSheet = (which) => {
+    if (which === "language") setDraftLang(langDisplayName);
+    if (which === "serviceArea") setDraftRadius(serviceRadius);
+    if (which === "workingHours") setDraftHours(workHours);
+    setSheet(which);
+  };
+  const saveSheet = () => {
+    if (sheet === "language") { const code = LANG_CODE[draftLang] || "en"; setAppLang(code); const newT = L[code] || L.en; showToast(newT.langSaved(draftLang)); }
+    if (sheet === "serviceArea") { setServiceRadius(draftRadius); showToast(t.areaSaved(draftRadius)); }
+    if (sheet === "workingHours") { setWorkHours(draftHours); showToast(t.hoursSaved); }
+    setSheet(null);
+  };
+  const fmt12 = (t) => { if (!t) return ""; const [h, m] = t.split(":").map(Number); return `${h%12||12}:${String(m).padStart(2,"0")} ${h>=12?"PM":"AM"}`; };
+
+  const SheetOverlay = ({ children }) => (
+    <div onClick={e=>{ if(e.target===e.currentTarget) setSheet(null); }} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.72)", backdropFilter:"blur(8px)", zIndex:300, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div style={{ background:T.bgSecondary, border:`1px solid ${T.border}`, borderRadius:"24px 24px 0 0", width:"100%", maxWidth:430, padding:"20px 24px 36px", animation:"slideUp .3s ease" }}>
+        <div style={{ width:40, height:4, background:T.textMuted, borderRadius:2, margin:"0 auto 20px", opacity:.5 }}/>
+        {children}
+        <div style={{ display:"flex", gap:10, marginTop:24 }}>
+          <button onClick={()=>setSheet(null)} style={{ flex:1, padding:"12px", borderRadius:12, fontSize:14, fontWeight:600, border:`1px solid ${T.border}`, background:"transparent", color:T.textMuted }}>{t.cancel}</button>
+          <button onClick={saveSheet} style={{ flex:2, padding:"12px", borderRadius:12, fontSize:14, fontWeight:700, border:"none", background:`linear-gradient(135deg,${T.green600},${T.emerald600})`, color:"#fff", boxShadow:"0 4px 14px rgba(34,197,94,0.3)" }}>{t.save}</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const ToggleRow = ({ label, desc, value, onToggle }) => (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"13px 0", borderBottom:`1px solid ${T.border}` }}>
+      <div style={{ flex:1, marginRight:16 }}>
+        <div style={{ fontSize:14, fontWeight:500, color:T.textPrimary }}>{label}</div>
+        {desc && <div style={{ fontSize:11, color:T.textMuted, marginTop:2 }}>{desc}</div>}
+      </div>
+      <div onClick={onToggle} style={{ width:46, height:26, borderRadius:13, cursor:"pointer", position:"relative", transition:"all .25s", background: value ? T.green600 : "rgba(255,255,255,0.07)", border:`1px solid ${value ? T.green500 : T.border}`, boxShadow: value ? "0 0 10px rgba(34,197,94,0.25)" : "none" }}>
+        <div style={{ position:"absolute", top:3, left: value ? 22 : 3, width:18, height:18, borderRadius:"50%", background: value ? "#fff" : T.textMuted, transition:"left .25s", boxShadow:"0 1px 4px rgba(0,0,0,0.4)" }}/>
+      </div>
+    </div>
+  );
+
+  const ChevronRow = ({ label, value, onPress }) => (
+    <div onClick={onPress} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"13px 0", borderBottom:`1px solid ${T.border}`, cursor:"pointer" }}>
+      <span style={{ fontSize:14, fontWeight:500, color:T.textPrimary }}>{label}</span>
+      <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+        {value && <span style={{ fontSize:12, color:T.textMuted }}>{value}</span>}
+        <span style={{ color:T.textMuted, fontSize:18, lineHeight:1 }}>›</span>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="fade-up" style={{ display:"flex", flexDirection:"column", flex:1, overflow:"hidden" }}>
+      {/* Sticky: Settings title */}
+      <div style={{ flexShrink:0, padding:"8px 20px 12px", background:T.bgPrimary, zIndex:5 }}>
+        <div style={{ fontSize:18, fontWeight:700, color:T.textBright, marginBottom:4 }}>{t.settings}</div>
+        <div style={{ fontSize:12, color:T.textMuted }}>{t.settingsSubtitle}</div>
+      </div>
+      {/* Scrollable settings */}
+      <div style={{ flex:1, overflowY:"auto", overflowX:"hidden", padding:"0 20px 40px" }}>
+      <Card>
+        <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+          <div style={{ width:56, height:56, borderRadius:16, flexShrink:0, background:`linear-gradient(135deg,${T.green700},${T.emerald600})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, fontWeight:700, color:"#fff" }}>{profile.name.split(" ").map(n=>n[0]).join("").slice(0,2)}</div>
+          <div style={{ flex:1 }}>
+            {editProfile ? (<>
+              <input value={profile.name} onChange={e=>setProfile(p=>({...p,name:e.target.value}))} style={{ width:"100%", background:"transparent", border:"none", borderBottom:`1px solid ${T.borderFocus}`, color:T.textPrimary, fontSize:15, fontWeight:600, padding:"2px 0", marginBottom:6, outline:"none" }}/>
+              <input value={profile.business} onChange={e=>setProfile(p=>({...p,business:e.target.value}))} style={{ width:"100%", background:"transparent", border:"none", borderBottom:`1px solid ${T.border}`, color:T.textSecond, fontSize:12, padding:"2px 0", marginBottom:6, outline:"none" }}/>
+              <input value={profile.phone} onChange={e=>setProfile(p=>({...p,phone:e.target.value}))} style={{ width:"100%", background:"transparent", border:"none", borderBottom:`1px solid ${T.border}`, color:T.textSecond, fontSize:12, padding:"2px 0", outline:"none" }}/>
+            </>) : (<>
+              <div style={{ fontSize:16, fontWeight:700, color:T.textPrimary }}>{profile.name}</div>
+              <div style={{ fontSize:12, color:T.green400, marginTop:2 }}>{profile.business}</div>
+              <div style={{ fontSize:11, color:T.textMuted, marginTop:2 }}>{profile.phone}</div>
+            </>)}
+          </div>
+          <button onClick={()=>{ if(editProfile) showToast(t.profileSaved); setEditProfile(v=>!v); }} style={{ padding:"7px 14px", borderRadius:8, fontSize:12, fontWeight:600, border:`1px solid ${editProfile ? "rgba(34,197,94,0.35)" : T.border}`, background: editProfile ? "rgba(34,197,94,0.12)" : "transparent", color: editProfile ? T.green400 : T.textMuted }}>{editProfile ? t.save : t.edit}</button>
+        </div>
+      </Card>
+      <Card title={t.notifications}>
+        <ToggleRow label={t.pushNotifs} desc={t.pushNotifsDesc} value={notifSettings.pushNotifs} onToggle={()=>setNotifSettings(p=>({...p,pushNotifs:!p.pushNotifs}))}/>
+        <ToggleRow label={t.newJobRequests} desc={t.newJobRequestsDesc} value={notifSettings.newRequests} onToggle={()=>setNotifSettings(p=>({...p,newRequests:!p.newRequests}))}/>
+        <ToggleRow label={t.jobReminders} desc={t.jobRemindersDesc} value={notifSettings.jobReminders} onToggle={()=>setNotifSettings(p=>({...p,jobReminders:!p.jobReminders}))}/>
+        <ToggleRow label={t.smsAlerts} desc={t.smsAlertsDesc} value={notifSettings.smsAlerts} onToggle={()=>setNotifSettings(p=>({...p,smsAlerts:!p.smsAlerts}))}/>
+        <ToggleRow label={t.emailSummary} desc={t.emailSummaryDesc} value={notifSettings.emailSummary} onToggle={()=>setNotifSettings(p=>({...p,emailSummary:!p.emailSummary}))}/>
+      </Card>
+      <Card title={t.appPrefs}>
+        <ToggleRow label={t.bilingualMsg} desc={t.bilingualMsgDesc} value={appSettings.bilingualMode} onToggle={()=>setAppSettings(p=>({...p,bilingualMode:!p.bilingualMode}))}/>
+        <ToggleRow label={t.autoAcceptLabel} desc={t.autoAcceptDesc} value={appSettings.autoAccept} onToggle={()=>setAppSettings(p=>({...p,autoAccept:!p.autoAccept}))}/>
+        <ChevronRow label={t.language} value={langDisplayName} onPress={()=>openSheet("language")}/>
+        <ChevronRow label={t.serviceArea} value={t.miRadius(serviceRadius)} onPress={()=>openSheet("serviceArea")}/>
+        <ChevronRow label={t.workingHours} value={`${fmt12(workHours.start)} – ${fmt12(workHours.end)}`} onPress={()=>openSheet("workingHours")}/>
+      </Card>
+      <Card title={t.supportLegal}>
+        <ChevronRow label={t.helpCenter} onPress={()=>showToast(t.openingHelp)}/>
+        <ChevronRow label={t.privacyPolicy} onPress={()=>showToast(t.openingPrivacy)}/>
+        <ChevronRow label={t.termsOfService} onPress={()=>showToast(t.openingTerms)}/>
+        <div style={{ padding:"13px 0", fontSize:11, color:T.textMuted }}>{t.appVersion}</div>
+      </Card>
+      <button onClick={()=>showToast(t.signedOut)} style={{ width:"100%", marginTop:6, padding:"13px", background:"rgba(239,68,68,0.07)", border:"1px solid rgba(239,68,68,0.14)", borderRadius:12, color:T.red400, fontSize:14, fontWeight:600, transition:"all .2s" }}>{t.signOut}</button>
+      </div>{/* end scrollable */}
+
+      {sheet === "language" && (
+        <SheetOverlay>
+          <div style={{ fontSize:17, fontWeight:700, color:T.textBright, marginBottom:6 }}>{t.langTitle}</div>
+          <div style={{ fontSize:12, color:T.textMuted, marginBottom:18 }}>{t.langSubtitle}</div>
+          {t.langOptions.map(lang => (
+            <div key={lang} onClick={()=>setDraftLang(lang)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"13px 16px", borderRadius:12, marginBottom:8, cursor:"pointer", border:`1px solid ${draftLang===lang ? T.borderFocus : T.border}`, background: draftLang===lang ? "rgba(34,197,94,0.08)" : "transparent", transition:"all .15s" }}>
+              <span style={{ fontSize:14, fontWeight:500, color: draftLang===lang ? T.green400 : T.textPrimary }}>{lang}</span>
+              {draftLang===lang && <span style={{ fontSize:18, color:T.green400 }}>✓</span>}
+            </div>
+          ))}
+        </SheetOverlay>
+      )}
+      {sheet === "serviceArea" && (
+        <SheetOverlay>
+          <div style={{ fontSize:17, fontWeight:700, color:T.textBright, marginBottom:6 }}>{t.areaTitle}</div>
+          <div style={{ fontSize:12, color:T.textMuted, marginBottom:18 }}>{t.areaSubtitle}</div>
+          <div style={{ fontSize:12, fontWeight:600, color:T.textMuted, marginBottom:8, textTransform:"uppercase", letterSpacing:"1px" }}>{t.radiusMiles}</div>
+          <div style={{ display:"flex", gap:10, marginBottom:16 }}>
+            {["10","15","25","50","75"].map(r => (
+              <div key={r} onClick={()=>setDraftRadius(r)} style={{ flex:1, textAlign:"center", padding:"10px 0", borderRadius:10, cursor:"pointer", border:`1px solid ${draftRadius===r ? T.borderFocus : T.border}`, background: draftRadius===r ? "rgba(34,197,94,0.10)" : "transparent", fontSize:14, fontWeight:600, color: draftRadius===r ? T.green400 : T.textPrimary, transition:"all .15s" }}>{r}</div>
+            ))}
+          </div>
+          <div style={{ fontSize:12, color:T.textMuted, marginBottom:6 }}>{t.customRadius}</div>
+          <input type="number" min="1" max="200" value={draftRadius} onChange={e=>setDraftRadius(e.target.value)} style={{ width:"100%", background:T.bgInput, border:`1px solid ${T.border}`, borderRadius:10, padding:"11px 44px 11px 16px", color:T.textPrimary, fontSize:14, outline:"none" }}/>
+        </SheetOverlay>
+      )}
+      {sheet === "workingHours" && (
+        <SheetOverlay>
+          <div style={{ fontSize:17, fontWeight:700, color:T.textBright, marginBottom:6 }}>{t.hoursTitle}</div>
+          <div style={{ fontSize:12, color:T.textMuted, marginBottom:20 }}>{t.hoursSubtitle}</div>
+          {[{ label:t.startTime, key:"start" },{ label:t.endTime, key:"end" }].map(({ label, key }) => (
+            <div key={key} style={{ marginBottom:16 }}>
+              <div style={{ fontSize:12, fontWeight:600, color:T.textMuted, marginBottom:6, textTransform:"uppercase", letterSpacing:"1px" }}>{label}</div>
+              <input type="time" value={draftHours[key]} onChange={e=>setDraftHours(h=>({...h, [key]:e.target.value}))} style={{ width:"100%", background:T.bgInput, border:`1px solid ${T.border}`, borderRadius:10, padding:"12px 16px", color:T.textPrimary, fontSize:16, fontWeight:500, outline:"none", colorScheme:"dark" }}/>
+            </div>
+          ))}
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 16px", background:"rgba(34,197,94,0.04)", borderRadius:10, border:`1px solid ${T.border}` }}>
+            <span style={{ fontSize:12, color:T.textMuted }}>{t.preview}</span>
+            <span style={{ fontSize:13, fontWeight:600, color:T.green400 }}>{fmt12(draftHours.start)} – {fmt12(draftHours.end)}</span>
+          </div>
+        </SheetOverlay>
+      )}
+    </div>
+  );
+}
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App/>);
+  </script>
+</body>
+</html>
